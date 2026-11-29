@@ -1,39 +1,98 @@
-# AirCompass day-1 kit
+# AirCompass — GenAI Urban Air Quality Assistant
 
-Verified skeleton for the two things most likely to hurt on day 1: **nonce CSP on Next.js 16 and honest tests**.
-Built and verified locally on Next 16.4.6 / Node 22 with a *production* build (`next build && next start`) and Playwright.
-**Not yet verified on Vercel: that is your first task** (below).
+AirCompass helps families and communities navigate severe winter smog and urban air pollution. A deterministic physics and exposure engine computes every number, while Google Gemini selects, orders, and explains tailored actions in English or Hindi using token references (`{{tokens}}`) so the model never invents a figure.
 
-## Do this first (30 minutes)
+**Live demo:** <https://aircompass-eta.vercel.app/>
+
+![AirCompass Today screen for Greater Noida sample family](docs/photos/02-today-sample.png)
+
+---
+
+## Judge 60-Second Path
+
+1. Open the live link above and click **"Try a sample family"** (loads Greater Noida household on a severe winter day, no setup required).
+2. Run locally with one command (works with or without a `GEMINI_API_KEY`):
+   ```bash
+   npm ci && npm run verify
+   ```
+3. Inspect the worked example and sourced parameters in [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+4. Inspect the 12-persona offline evaluation report in [`evals/REPORT.md`](evals/REPORT.md) (`144/144` invariants pass).
+5. Run `npm run oracle:check` and `npm run csp:smoke` (production build CSP + hydration gate).
+
+---
+
+## How This Meets the Challenge (Traceability)
+
+| Statement phrase | Feature | Code | Test |
+|---|---|---|---|
+| GenAI-powered assistant | Gemini structured plan + grounded tool-calling chat | `src/lib/llm/`, `src/app/api/{plan,chat}` | `tests/api/routes.test.ts`, `evals/` |
+| families and communities | Household members & sensitivities; shareable card; printable Community Brief | `src/components/`, `src/app/brief/` | `tests/e2e/app.spec.ts` |
+| severe winter smog and urban air pollution | Hourly forecast, US EPA 2024 AQI + India CPCB NAQI, 6 health levels, go-out / avoid windows | `src/lib/engine/{bands,naqi,window}.ts` | `tests/golden/golden.test.ts` |
+| low-emission daily routines | Routine tab (commute, trips, idling, exercise timing) with CO₂e + exposure impact | `src/lib/engine/catalog.ts` | `tests/unit/engine.test.ts` |
+| indoor air quality hacks | Indoors tab driven by single-zone mass-balance home-air model | `src/lib/engine/indoor.ts` | `tests/golden/golden.test.ts`, `tests/property/` |
+| sustainable alternatives | Swaps tab (cooking fuel, warmth without burning, transit, community actions) | `src/lib/engine/catalog.ts` | `tests/unit/engine.test.ts` |
+| tailored to location and lifestyle | Geocoding + local hourly data + household profile (home, commute, budget, language) | `src/lib/providers/`, `src/lib/engine/select.ts` | `tests/unit/providers.test.ts`, `evals/` |
+| clearly explaining direct impact | Impact badges with 3-parameter uncertainty ranges, honest trade-offs, "How we calculated", what-if simulator | `src/lib/engine/impact.ts`, `src/components/ImpactView.tsx` | `tests/unit/engine.test.ts`, `tests/e2e/app.spec.ts` |
+
+---
+
+## Rubric → Proof Map
+
+| Criterion | What we built | Proof in repo |
+|---|---|---|
+| **Code Quality** | TypeScript `strict`, ESLint + `jsx-a11y`, pure-function engine in `src/lib/engine/`, LLM behind `src/lib/llm/client.ts`, 5 ADRs | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/ADR/`](docs/ADR/) |
+| **Security** | Server-only keys, Zod `.strict()` + 8 KB cap, per-IP rate limit + daily LLM cap, NFKC + `\p{Cf}` normalising output guard with adversarial corpus, chat numeric-faithfulness check, nonce CSP verified on production build, no server-side profile storage | [`SECURITY.md`](SECURITY.md), `tests/security/guard.corpus.json`, `tests/e2e/csp.spec.ts` |
+| **Efficiency** | 1 structured LLM call per plan (max 2 with repair), 1 h upstream cache on 0.1° key, parallel air + weather fetches, client-side what-if, inline SVG charts (no chart bundle) | [`docs/EFFICIENCY.md`](docs/EFFICIENCY.md) |
+| **Testing** | Independent oracle (`scripts/oracle.mjs`), property invariants (`fast-check`), rule-specific guard-bypass corpus, API contract tests with mocked upstream & Gemini, 12-persona eval (`144/144`), Playwright + axe matrix | `tests/`, `scripts/oracle.mjs`, `evals/`, [`docs/EVALS.md`](docs/EVALS.md) |
+| **Accessibility** | WCAG 2.2 AA: landmarks, skip link, labelled forms, `aria-live`, colour + icon + text for every level, SVG chart with table toggle, ≥ 44 px targets, EN/HI `lang` switch, print stylesheet | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md), `tests/e2e/app.spec.ts` |
+
+---
+
+## GenAI Contribution Map
+
+| Endpoint | What Gemini does that code cannot | Guardrails on output |
+|---|---|---|
+| `/api/plan` | Reasons over 14 engine-ranked candidates per household member; picks & orders 5–8; explains *why* and trade-offs in English or Hindi | Zod `.strict()`, candidate ID allow-list, `{{token}}` resolution, no raw digits/number words, medical/canary/language checks, 1 repair retry → deterministic engine fallback |
+| `/api/chat` | Understands free-form what-if questions, invokes `simulate_scenario` tool, explains engine results in plain language | Tool-arg Zod validation, `unfaithfulNumbers()` allow-list check against facts & tool outputs, scope refusal |
+
+---
+
+## Verification
+
+| Check | Command | Measured Result |
+|---|---|---|
+| Lint, Types, Oracle, Coverage, Eval, Build | `npm run verify` | Pass (8 test files / 45 tests; 88.61% lines, 94.57% functions, 79.87% branches) |
+| Independent Oracle | `npm run oracle:check` | `golden.json` matches `scripts/oracle.mjs` |
+| Output Guard Corpus | `npx vitest run tests/security/guard.test.ts` | 70 adversarial rows, 120 sweep items, 25 benign rows |
+| 12-Persona Invariant Eval | `npm run eval` | 144/144 invariants pass (`evals/REPORT.md`) |
+| Production CSP + Hydration Gate | `npm run csp:smoke` | 6/6 checks pass (`tests/e2e/csp.spec.ts`) |
+| E2E Flows + Axe WCAG 2.2 AA Matrix | `npm run test:e2e` | All flows + 6 routes × EN/HI × light/dark (`tests/e2e/app.spec.ts`) |
+| Mutation Testing | `npm run mutate` | Configured via `stryker.config.json` on `src/lib/engine/**` & `guard.ts` |
+
+---
+
+## Run Locally (Works Without an API Key)
 
 ```bash
-unzip aircompass-day1-kit.zip && cd aircompass-day1-kit
 npm ci
-npm run verify                  # lint, types, oracle check, tests, build
-npm run mutate                  # optional, about 1 minute
-npm run csp:smoke               # builds, starts, runs the CSP/hydration/header gate locally
-git init && git add -A && git commit -m "chore: day-1 skeleton"
-# push to GitHub, import the repo in Vercel, deploy to PRODUCTION (not a protected preview), then:
-BASE_URL=https://<your-project>.vercel.app npx playwright test csp
+cp .env.example .env.local   # optional: omit GEMINI_API_KEY to run with engine fallback
+npm run dev
 ```
 
-All six `csp` tests must pass on the deployed URL. If any fail, use the ladder in plan.md section 7.1 and timebox it to 60 minutes.
+When `GEMINI_API_KEY` is not set (or daily cap is reached), AirCompass runs the full engine, indoor model, what-if simulator, and deterministic plan fallback, clearly badged as **Engine plan (AI unavailable)**.
 
-## What is here
+---
 
-| Path | Purpose |
-|---|---|
-| `src/proxy.ts` | per-request nonce CSP (Next 16 name; was `middleware.ts`). Pages only; API and static assets are excluded by the matcher |
-| `next.config.ts` | static security headers for *every* route (incl. API), Cache Components and partial prefetching **off** (see comment), `poweredByHeader: false` |
-| `tests/e2e/csp.spec.ts` | hydration works, zero CSP violations, nonce on every inline tag and unique per request, strict script-src, HTML not publicly cacheable, headers on pages and API |
-| `scripts/oracle.mjs` | independent source of truth for expected numbers; `--check` fails CI if `golden.json` was hand-edited |
-| `tests/fixtures/golden.json` | generated golden vectors (EPA AQI, NAQI, indoor model, window finder, CO2e) |
-| `src/lib/engine/{bands,naqi,indoor}.ts` | reference implementations that pass the golden vectors; extend, do not rewrite blindly |
-| `src/lib/llm/guard.ts` | output guard: unicode-normalised digit/number-word/unit/markup/medical/canary checks, token rendering, language check, chat numeric faithfulness |
-| `tests/security/guard.corpus.json` | 70 adversarial rows (each names the specific rule that must fire), 25 benign rows, 120 sweep items covering every alternative inside each rule |
-| `stryker.config.json` | `npm run mutate`: mutation testing on `src/lib/engine` + `guard.ts`. Measured 25 Nov: **92.8 %** (engine 95.5 %, guard 90.6 %) from 18 tests; the first draft scored 66.3 % until `naqi()` and rule-specific assertions were added. Survivors are mostly error-message strings |
-| `data/number-words.hi.json` | Hindi number words: a starter list that needs a native reader's review |
-| `AGENTS.md` | Next's block plus the project rules (anti test-bloat, oracle rule, CSP rule) |
-| `.github/workflows/ci.yml` | not executed here; first push will tell you. The audit gate is `--omit=dev`: on 25 Nov the dev-only `tinypool` advisory (critical, via vitest 3) cannot be fixed because Stryker's vitest runner needs vitest 3; production dependencies had 0 findings. Record this in `SECURITY.md` and revisit when Stryker supports vitest 5 |
+## Honest Limitations
 
-`it.todo` entries in `tests/golden/golden.test.ts` are the executable spec for tickets T05 to T07.
+- **Coarse modelled data:** Outside Europe, Open-Meteo serves the CAMS global model (~25–45 km, 3-hourly interpolated), which can understate local roadside peaks vs ground monitors.
+- **Starter assumptions with ranges:** Indoor parameters (`P`, `k`, `a`, purifier derate, cooking source `S`) and N95 residual penetration use documented starter values and display `[min, max]` uncertainty ranges across three parameter sets.
+- **Single-zone home model:** Treats the home as one well-mixed volume.
+- **Best-effort rate limiting:** In-memory per-IP token bucket and daily cap are per serverless instance.
+- **Not medical advice.**
+
+---
+
+## Attribution
+
+Air quality data by Open-Meteo.com, CAMS ENSEMBLE data provider (CC BY 4.0).
