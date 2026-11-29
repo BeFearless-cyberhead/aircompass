@@ -31,4 +31,8 @@ export const OPTIMISTIC: ParamSet = {
   n95Residual: 0.1,
 };
 
-export const ALL_PARAM_SETS: readonly ParamSet[] = [CONSERVATIVE, BASE, OPTIMISTIC] as const;
+export const ALL_PARAM_SETS: readonly ParamSet[] = [
+  CONSERVATIVE,
+  BASE,
+  OPTIMISTIC,
+] as const;

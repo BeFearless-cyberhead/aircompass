@@ -8,8 +8,16 @@ import { useAirCompass } from "./AirCompassProvider";
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
-  const { lang, setLang, demoMode, toggleDemoMode, context, profile, deleteMyData, t } =
-    useAirCompass();
+  const {
+    lang,
+    setLang,
+    demoMode,
+    toggleDemoMode,
+    context,
+    profile,
+    deleteMyData,
+    t,
+  } = useAirCompass();
 
   // Move focus to the page region after client-side navigation (WCAG 2.2, focus order).
   useEffect(() => {
@@ -45,7 +53,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 print:hidden">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-xl font-bold tracking-tight text-teal-700 dark:text-teal-400">
+            <Link
+              href="/"
+              className="text-xl font-bold tracking-tight text-teal-700 dark:text-teal-400"
+            >
               {t("app.title")}
             </Link>
             <span
@@ -78,7 +89,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <nav aria-label={t("app.primary_nav")} className="max-w-5xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto">
+        <nav
+          aria-label={t("app.primary_nav")}
+          className="max-w-5xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto"
+        >
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (
@@ -110,7 +124,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 text-xs text-slate-600 dark:text-slate-400 print:hidden">
         <div className="max-w-5xl mx-auto px-4 space-y-3">
-          <div role="note" className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-medium">
+          <div
+            role="note"
+            className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-medium"
+          >
             {t("app.emergency")}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -120,7 +137,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <p>{t("app.built_with")}</p>
             </div>
             <div className="flex items-center gap-3">
-              <Link href="/about" className="underline hover:text-slate-900 dark:hover:text-slate-200 min-h-[44px] flex items-center">
+              <Link
+                href="/about"
+                className="underline hover:text-slate-900 dark:hover:text-slate-200 min-h-[44px] flex items-center"
+              >
                 {t("app.about")}
               </Link>
               {profile && (

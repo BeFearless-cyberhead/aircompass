@@ -52,13 +52,14 @@ export function buildFallbackPlan(
   const cards = chosen.map((r) => ({
     actionId: r.action.id,
     title: t(lang, r.action.i18nKey.replace("action.", "")),
-    why: r.impact.kind === "quantified"
-      ? lang === "hi"
-        ? `यह आपके सांस लेने की हवा को {{impact.${r.action.id}.pct}} बेहतर कर सकता है`
-        : `This can improve the air you breathe by {{impact.${r.action.id}.pct}}`
-      : lang === "hi"
-        ? "विशेषज्ञों द्वारा अनुशंसित"
-        : "Recommended by experts",
+    why:
+      r.impact.kind === "quantified"
+        ? lang === "hi"
+          ? `यह आपके सांस लेने की हवा को {{impact.${r.action.id}.pct}} बेहतर कर सकता है`
+          : `This can improve the air you breathe by {{impact.${r.action.id}.pct}}`
+        : lang === "hi"
+          ? "विशेषज्ञों द्वारा अनुशंसित"
+          : "Recommended by experts",
     when: lang === "hi" ? "आज" : "Today",
     steps: [],
   }));
@@ -85,7 +86,8 @@ export function buildFallbackPlan(
  */
 function balancedCards(ranked: RankedAction[]): RankedAction[] {
   const chosen = ranked.slice(0, 7);
-  const count = (section: string) => chosen.filter((r) => r.action.section === section).length;
+  const count = (section: string) =>
+    chosen.filter((r) => r.action.section === section).length;
 
   for (const section of ["routine", "indoor", "swap"] as const) {
     if (count(section) > 0) continue;
@@ -105,4 +107,3 @@ function balancedCards(ranked: RankedAction[]): RankedAction[] {
 
   return chosen.slice(0, 8);
 }
-

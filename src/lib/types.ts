@@ -1,8 +1,10 @@
 /** Core types for AirCompass. Frozen: change only by agreement (see plan.md §4). */
 
 export type Lang = "en" | "hi";
-export type Group = "child" | "senior" | "respiratory" | "cardiac" | "pregnant" | "adult";
-export type CommuteMode = "walk" | "cycle" | "two_wheeler" | "auto" | "bus" | "metro" | "car" | "wfh";
+export type Group =
+  "child" | "senior" | "respiratory" | "cardiac" | "pregnant" | "adult";
+export type CommuteMode =
+  "walk" | "cycle" | "two_wheeler" | "auto" | "bus" | "metro" | "car" | "wfh";
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface Profile {
@@ -41,7 +43,8 @@ export interface HourPoint {
 export interface AirContext {
   place: Profile["place"];
   source: "live" | "demo";
-  dataNote: "cams_europe_11km" | "cams_global_25_45km" | "recorded" | "illustrative";
+  dataNote:
+    "cams_europe_11km" | "cams_global_25_45km" | "recorded" | "illustrative";
   recordedDate?: string;
   fetchedAt: string;
   hours: HourPoint[];

@@ -22,7 +22,9 @@ export function BriefView() {
 
   const next24 = context.hours.slice(context.nowIndex, context.nowIndex + 24);
   const meanPm25 =
-    next24.length > 0 ? next24.reduce((a, b) => a + b.pm25, 0) / next24.length : 0;
+    next24.length > 0
+      ? next24.reduce((a, b) => a + b.pm25, 0) / next24.length
+      : 0;
   const todayAqi = aqiFromPm25(meanPm25);
   const level = levelOfPm25(meanPm25);
 
@@ -58,16 +60,25 @@ export function BriefView() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: q,
-          history: nextHistory.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+          history: nextHistory
+            .slice(-6)
+            .map((m) => ({ role: m.role, content: m.content })),
           profile: activeProfile,
           context,
         }),
       });
       if (res.ok) {
-        const data = (await res.json()) as { response: string; toolUsed?: boolean };
+        const data = (await res.json()) as {
+          response: string;
+          toolUsed?: boolean;
+        };
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: data.response, toolUsed: data.toolUsed },
+          {
+            role: "assistant",
+            content: data.response,
+            toolUsed: data.toolUsed,
+          },
         ]);
       } else {
         setMessages((prev) => [
@@ -98,12 +109,17 @@ export function BriefView() {
   return (
     <div className="space-y-8">
       {/* Grounded Chat */}
-      <section aria-labelledby="chat-heading" className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 print:hidden">
+      <section
+        aria-labelledby="chat-heading"
+        className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 print:hidden"
+      >
         <div>
           <h1 id="chat-heading" className="text-2xl font-bold tracking-tight">
             {t("chat.title")}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t("chat.scope_note")}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {t("chat.scope_note")}
+          </p>
         </div>
 
         <div className="space-y-3 max-h-80 overflow-y-auto">
@@ -155,7 +171,9 @@ export function BriefView() {
       {/* Share */}
       <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 print:hidden">
         <h2 className="text-lg font-bold">{t("share.title")}</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300">{shareText}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          {shareText}
+        </p>
         <div className="flex flex-wrap gap-3">
           <a
             href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
@@ -183,13 +201,17 @@ export function BriefView() {
       </section>
 
       {/* Printable Community Brief */}
-      <section aria-labelledby="brief-heading" className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+      <section
+        aria-labelledby="brief-heading"
+        className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4"
+      >
         <h2 id="brief-heading" className="text-xl font-bold">
           {t("share.community_brief")} — {activeProfile.place.name}
         </h2>
         <p className="text-sm">
-          <strong>{t("share.brief_today")}</strong> {t("today.aqi_label")} {todayAqi} (
-          {t(`levels.${level}`)}), {t("today.pm25_24h_mean", { value: Math.round(meanPm25) })}.
+          <strong>{t("share.brief_today")}</strong> {t("today.aqi_label")}{" "}
+          {todayAqi} ({t(`levels.${level}`)}),{" "}
+          {t("today.pm25_24h_mean", { value: Math.round(meanPm25) })}.
         </p>
         <p className="text-sm">
           <strong>{t("share.brief_timing")}</strong>{" "}
@@ -209,7 +231,9 @@ export function BriefView() {
             <li>{t("share.brief_action_4")}</li>
           </ul>
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400">{t("share.brief_footer")}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {t("share.brief_footer")}
+        </p>
       </section>
     </div>
   );

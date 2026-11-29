@@ -71,7 +71,11 @@ export function checkRateLimit(ip: string): {
   entry.lastRefill = now;
 
   if (entry.tokens < 1) {
-    return { allowed: false, remaining: 0, llmAvailable: dailyCalls < DAILY_CAP };
+    return {
+      allowed: false,
+      remaining: 0,
+      llmAvailable: dailyCalls < DAILY_CAP,
+    };
   }
 
   entry.tokens -= 1;

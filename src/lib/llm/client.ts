@@ -2,7 +2,13 @@
  * Gemini client wrapper (§6.2, §6.5).
  * Confines SDK-specific syntax to this file so other modules don't import @google/genai directly.
  */
-import { GoogleGenAI, Type, ThinkingLevel, type FunctionDeclaration, type ThinkingConfig } from "@google/genai";
+import {
+  GoogleGenAI,
+  Type,
+  ThinkingLevel,
+  type FunctionDeclaration,
+  type ThinkingConfig,
+} from "@google/genai";
 
 const apiKey = process.env.GEMINI_API_KEY ?? "";
 const modelId = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
@@ -42,7 +48,9 @@ export interface GenerateResult {
 }
 
 /** Generate structured output with Gemini. Returns null if no API key or on failure. */
-export async function generate(opts: GenerateOptions): Promise<GenerateResult | null> {
+export async function generate(
+  opts: GenerateOptions,
+): Promise<GenerateResult | null> {
   const ai = getClient();
   if (!ai) return null;
 
@@ -90,18 +98,41 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult | 
 
 const SIMULATE_SCENARIO_DECL: FunctionDeclaration = {
   name: "simulate_scenario",
-  description: "Run the AirCompass exposure engine with modified household/commute parameters and return before/after PM2.5 exposure.",
+  description:
+    "Run the AirCompass exposure engine with modified household/commute parameters and return before/after PM2.5 exposure.",
   parameters: {
     type: Type.OBJECT,
     properties: {
-      windowsOpenHours: { type: Type.ARRAY, items: { type: Type.INTEGER }, description: "Hours 0-23 when windows are open" },
+      windowsOpenHours: {
+        type: Type.ARRAY,
+        items: { type: Type.INTEGER },
+        description: "Hours 0-23 when windows are open",
+      },
       purifier: { type: Type.STRING, description: "none, hepa, or diy" },
-      exerciseHour: { type: Type.INTEGER, description: "Hour 0-23 for exercise" },
-      exerciseIndoors: { type: Type.BOOLEAN, description: "Whether exercise is done indoors" },
-      commuteMode: { type: Type.STRING, description: "walk, cycle, two_wheeler, auto, bus, metro, car, or wfh" },
-      commuteDaysPerWeek: { type: Type.INTEGER, description: "Commute days per week (0-7)" },
-      n95Outdoors: { type: Type.BOOLEAN, description: "Whether an N95 mask is worn outdoors" },
-      cookVent: { type: Type.BOOLEAN, description: "Whether kitchen exhaust is used" },
+      exerciseHour: {
+        type: Type.INTEGER,
+        description: "Hour 0-23 for exercise",
+      },
+      exerciseIndoors: {
+        type: Type.BOOLEAN,
+        description: "Whether exercise is done indoors",
+      },
+      commuteMode: {
+        type: Type.STRING,
+        description: "walk, cycle, two_wheeler, auto, bus, metro, car, or wfh",
+      },
+      commuteDaysPerWeek: {
+        type: Type.INTEGER,
+        description: "Commute days per week (0-7)",
+      },
+      n95Outdoors: {
+        type: Type.BOOLEAN,
+        description: "Whether an N95 mask is worn outdoors",
+      },
+      cookVent: {
+        type: Type.BOOLEAN,
+        description: "Whether kitchen exhaust is used",
+      },
     },
   },
 };
@@ -117,15 +148,22 @@ export interface ChatTurnResult {
 export async function generateChatWithTools(
   systemPrompt: string,
   userPrompt: string,
-  runTool: (args: Record<string, unknown>) => { before: number; after: number; delta: number; pct: number; assumptions: string[] },
+  runTool: (args: Record<string, unknown>) => {
+    before: number;
+    after: number;
+    delta: number;
+    pct: number;
+    assumptions: string[];
+  },
   maxOutputTokens = 800,
 ): Promise<ChatTurnResult | null> {
   const ai = getClient();
   if (!ai) return null;
 
-  const contents: Array<{ role: "user" | "model"; parts: Array<Record<string, unknown>> }> = [
-    { role: "user", parts: [{ text: userPrompt }] },
-  ];
+  const contents: Array<{
+    role: "user" | "model";
+    parts: Array<Record<string, unknown>>;
+  }> = [{ role: "user", parts: [{ text: userPrompt }] }];
   let toolUsed = false;
   const toolNumbers: number[] = [];
 
@@ -149,12 +187,26 @@ export async function generateChatWithTools(
         toolUsed = true;
         const args = (call.args ?? {}) as Record<string, unknown>;
         const toolResult = runTool(args);
-        toolNumbers.push(toolResult.before, toolResult.after, toolResult.delta, toolResult.pct, Math.abs(toolResult.delta), Math.abs(toolResult.pct));
+        toolNumbers.push(
+          toolResult.before,
+          toolResult.after,
+          toolResult.delta,
+          toolResult.pct,
+          Math.abs(toolResult.delta),
+          Math.abs(toolResult.pct),
+        );
 
         contents.push({ role: "model", parts: [{ functionCall: call }] });
         contents.push({
           role: "user",
-          parts: [{ functionResponse: { name: "simulate_scenario", response: toolResult } }],
+          parts: [
+            {
+              functionResponse: {
+                name: "simulate_scenario",
+                response: toolResult,
+              },
+            },
+          ],
         });
         continue;
       }

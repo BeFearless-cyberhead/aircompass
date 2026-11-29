@@ -5,7 +5,13 @@
  */
 import type { Profile, Scenario } from "../types";
 
-export type Activity = "sleep" | "home" | "commute" | "outdoor_exercise" | "indoor_exercise" | "work";
+export type Activity =
+  | "sleep"
+  | "home"
+  | "commute"
+  | "outdoor_exercise"
+  | "indoor_exercise"
+  | "work";
 
 export interface SubSlot {
   activity: Activity;
@@ -41,24 +47,33 @@ const BREATHING: Record<Activity, number> = {
   work: 1.0,
 };
 
-function commuteConcentrationSource(mode: Profile["commute"]["mode"]): SubSlot["concentrationSource"] {
+function commuteConcentrationSource(
+  mode: Profile["commute"]["mode"],
+): SubSlot["concentrationSource"] {
   switch (mode) {
-    case "car": return "car";
-    case "metro": return "metro";
+    case "car":
+      return "car";
+    case "metro":
+      return "metro";
     case "walk":
     case "cycle":
     case "two_wheeler":
     case "auto":
-    case "bus": return "openTransport";
-    case "wfh": return "indoor";
+    case "bus":
+      return "openTransport";
+    case "wfh":
+      return "indoor";
   }
 }
 
 function commuteBreathingFactor(mode: Profile["commute"]["mode"]): number {
   switch (mode) {
-    case "walk": return 2.0;
-    case "cycle": return 3.0;
-    default: return 1.0;
+    case "walk":
+      return 2.0;
+    case "cycle":
+      return 3.0;
+    default:
+      return 1.0;
   }
 }
 
@@ -67,7 +82,10 @@ function commuteBreathingFactor(mode: Profile["commute"]["mode"]): number {
  * Sleep 22–06, commute out from ~08:00, back from ~17:00.
  * Exercise at scenario.exerciseHour (default 06:30 if morning habit).
  */
-export function buildSchedule(profile: Profile, scenario: Scenario): HourSchedule[] {
+export function buildSchedule(
+  profile: Profile,
+  scenario: Scenario,
+): HourSchedule[] {
   const hours: HourSchedule[] = Array.from({ length: 24 }, (_, i) => ({
     hour: i,
     slots: [],
@@ -93,13 +111,17 @@ export function buildSchedule(profile: Profile, scenario: Scenario): HourSchedul
   if (profile.habits.morningOutdoorExercise || scenario.exerciseHour !== null) {
     const exHour = scenario.exerciseHour ?? 6;
     const isIndoors = scenario.exerciseIndoors;
-    const exActivity: Activity = isIndoors ? "indoor_exercise" : "outdoor_exercise";
+    const exActivity: Activity = isIndoors
+      ? "indoor_exercise"
+      : "outdoor_exercise";
     // 30 minutes of exercise
     if (exHour >= 0 && exHour < 22) {
       hours[exHour].slots.push({
         activity: exActivity,
         fraction: 0.5,
-        breathingFactor: isIndoors ? BREATHING.indoor_exercise : BREATHING.outdoor_exercise,
+        breathingFactor: isIndoors
+          ? BREATHING.indoor_exercise
+          : BREATHING.outdoor_exercise,
         concentrationSource: isIndoors ? "indoor" : "outdoor",
       });
       // Fill remaining half with home

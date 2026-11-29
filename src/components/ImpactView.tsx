@@ -13,11 +13,19 @@ import type { CommuteMode, Scenario } from "@/lib/types";
 export function ImpactView() {
   const { profile, context, loadSampleFamily, t } = useAirCompass();
 
-  const [purifier, setPurifier] = useState<"none" | "diy" | "hepa">(profile?.home.purifier ?? "hepa");
+  const [purifier, setPurifier] = useState<"none" | "diy" | "hepa">(
+    profile?.home.purifier ?? "hepa",
+  );
   const [n95Outdoors, setN95Outdoors] = useState(true);
-  const [windowMode, setWindowMode] = useState<"baseline" | "best_only" | "shut">("best_only");
-  const [commuteMode, setCommuteMode] = useState<CommuteMode>(profile?.commute.mode ?? "car");
-  const [commuteDays, setCommuteDays] = useState(profile?.commute.daysPerWeek ?? 5);
+  const [windowMode, setWindowMode] = useState<
+    "baseline" | "best_only" | "shut"
+  >("best_only");
+  const [commuteMode, setCommuteMode] = useState<CommuteMode>(
+    profile?.commute.mode ?? "car",
+  );
+  const [commuteDays, setCommuteDays] = useState(
+    profile?.commute.daysPerWeek ?? 5,
+  );
   const [cookVent, setCookVent] = useState(true);
   const [households, setHouseholds] = useState(50);
 
@@ -41,7 +49,9 @@ export function ImpactView() {
     return (
       <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
         <h1 className="text-2xl font-bold">{t("impact.title")}</h1>
-        <p className="text-slate-600 dark:text-slate-300">{t("impact.empty_body")}</p>
+        <p className="text-slate-600 dark:text-slate-300">
+          {t("impact.empty_body")}
+        </p>
         <div className="flex gap-3">
           <button
             type="button"
@@ -64,7 +74,8 @@ export function ImpactView() {
   const modifiedScenario: Scenario = {
     ...baselineScenario,
     purifier,
-    purifierHours: purifier !== "none" ? Array.from({ length: 24 }, (_, i) => i) : [],
+    purifierHours:
+      purifier !== "none" ? Array.from({ length: 24 }, (_, i) => i) : [],
     n95Outdoors,
     windowsOpenHours:
       windowMode === "shut"
@@ -77,15 +88,37 @@ export function ImpactView() {
     cookVent,
   };
 
-  const beforeExp = computeExposure(profile, baselineScenario, context.hours, context.nowIndex, BASE);
-  const afterExp = computeExposure(profile, modifiedScenario, context.hours, context.nowIndex, BASE);
+  const beforeExp = computeExposure(
+    profile,
+    baselineScenario,
+    context.hours,
+    context.nowIndex,
+    BASE,
+  );
+  const afterExp = computeExposure(
+    profile,
+    modifiedScenario,
+    context.hours,
+    context.nowIndex,
+    BASE,
+  );
   const deltaExp = beforeExp - afterExp;
   const pctExp = beforeExp > 0 ? Math.round((deltaExp / beforeExp) * 100) : 0;
 
   const annualCo2e = Math.max(
     0,
-    co2ePerYear(profile.commute.km, profile.commute.daysPerWeek, profile.commute.mode, profile.commute.mode) +
-      (co2ePerYear(profile.commute.km, profile.commute.daysPerWeek, profile.commute.mode, commuteMode) +
+    co2ePerYear(
+      profile.commute.km,
+      profile.commute.daysPerWeek,
+      profile.commute.mode,
+      profile.commute.mode,
+    ) +
+      (co2ePerYear(
+        profile.commute.km,
+        profile.commute.daysPerWeek,
+        profile.commute.mode,
+        commuteMode,
+      ) +
         co2ePerYear(
           profile.commute.km,
           Math.max(0, profile.commute.daysPerWeek - commuteDays),
@@ -107,14 +140,25 @@ export function ImpactView() {
       <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div>
-            <div className="text-sm text-slate-500 dark:text-slate-400">{t("impact.hero_before")}</div>
-            <div className="text-3xl sm:text-4xl font-extrabold tabular-nums" data-testid="impact-hero">
+            <div className="text-sm text-slate-500 dark:text-slate-400">
+              {t("impact.hero_before")}
+            </div>
+            <div
+              className="text-3xl sm:text-4xl font-extrabold tabular-nums"
+              data-testid="impact-hero"
+            >
               {Math.round(beforeExp)} → {Math.round(afterExp)} µg/m³
             </div>
             <div className="text-sm font-semibold text-teal-700 dark:text-teal-400 mt-1">
               {deltaExp >= 0
-                ? t("impact.cleaner", { pct: pctExp, value: Math.round(deltaExp) })
-                : t("impact.higher", { pct: Math.abs(pctExp), value: Math.abs(Math.round(deltaExp)) })}
+                ? t("impact.cleaner", {
+                    pct: pctExp,
+                    value: Math.round(deltaExp),
+                  })
+                : t("impact.higher", {
+                    pct: Math.abs(pctExp),
+                    value: Math.abs(Math.round(deltaExp)),
+                  })}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
               {t("impact.cigarette", {
@@ -138,11 +182,25 @@ export function ImpactView() {
             <text x="0" y="14" fontSize="11" fill="#64748b">
               {t("plan.exposure_before")} ({Math.round(beforeExp)})
             </text>
-            <rect x="0" y="20" width={beforeW} height="16" fill="#94a3b8" rx="3" />
+            <rect
+              x="0"
+              y="20"
+              width={beforeW}
+              height="16"
+              fill="#94a3b8"
+              rx="3"
+            />
             <text x="0" y="54" fontSize="11" fill="#0f766e">
               {t("plan.exposure_after")} ({Math.round(afterExp)})
             </text>
-            <rect x="0" y="60" width={afterW} height="16" fill="#0d9488" rx="3" />
+            <rect
+              x="0"
+              y="60"
+              width={afterW}
+              height="16"
+              fill="#0d9488"
+              rx="3"
+            />
           </svg>
         </div>
       </section>
@@ -152,13 +210,18 @@ export function ImpactView() {
         <h2 className="text-lg font-bold">{t("impact.what_if")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="whatif-purifier" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="whatif-purifier"
+              className="block text-sm font-medium mb-1"
+            >
               {t("impact.purifier_toggle")}
             </label>
             <select
               id="whatif-purifier"
               value={purifier}
-              onChange={(e) => setPurifier(e.target.value as "none" | "diy" | "hepa")}
+              onChange={(e) =>
+                setPurifier(e.target.value as "none" | "diy" | "hepa")
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="none">{t("setup.none")}</option>
@@ -168,13 +231,20 @@ export function ImpactView() {
           </div>
 
           <div>
-            <label htmlFor="whatif-windows" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="whatif-windows"
+              className="block text-sm font-medium mb-1"
+            >
               {t("impact.window_schedule")}
             </label>
             <select
               id="whatif-windows"
               value={windowMode}
-              onChange={(e) => setWindowMode(e.target.value as "baseline" | "best_only" | "shut")}
+              onChange={(e) =>
+                setWindowMode(
+                  e.target.value as "baseline" | "best_only" | "shut",
+                )
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="baseline">{t("impact.baseline_habits")}</option>
@@ -184,7 +254,10 @@ export function ImpactView() {
           </div>
 
           <div>
-            <label htmlFor="whatif-commute" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="whatif-commute"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.mode")}
             </label>
             <select
@@ -193,7 +266,18 @@ export function ImpactView() {
               onChange={(e) => setCommuteMode(e.target.value as CommuteMode)}
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
-              {(["car", "two_wheeler", "auto", "bus", "metro", "walk", "cycle", "wfh"] as const).map((m) => (
+              {(
+                [
+                  "car",
+                  "two_wheeler",
+                  "auto",
+                  "bus",
+                  "metro",
+                  "walk",
+                  "cycle",
+                  "wfh",
+                ] as const
+              ).map((m) => (
                 <option key={m} value={m}>
                   {t(`setup.${m}`)}
                 </option>
@@ -202,7 +286,10 @@ export function ImpactView() {
           </div>
 
           <div>
-            <label htmlFor="whatif-days" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="whatif-days"
+              className="block text-sm font-medium mb-1"
+            >
               {t("impact.commute_days")}: {commuteDays}
             </label>
             <input
@@ -224,7 +311,9 @@ export function ImpactView() {
                 onChange={(e) => setN95Outdoors(e.target.checked)}
                 className="w-4 h-4"
               />
-              <span className="text-sm font-medium">{t("impact.mask_toggle")}</span>
+              <span className="text-sm font-medium">
+                {t("impact.mask_toggle")}
+              </span>
             </label>
           </div>
 
@@ -236,7 +325,9 @@ export function ImpactView() {
                 onChange={(e) => setCookVent(e.target.checked)}
                 className="w-4 h-4"
               />
-              <span className="text-sm font-medium">{t("impact.cooking_vent")}</span>
+              <span className="text-sm font-medium">
+                {t("impact.cooking_vent")}
+              </span>
             </label>
           </div>
         </div>

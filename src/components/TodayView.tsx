@@ -28,8 +28,16 @@ const LEVEL_BADGE_CLASSES: Record<Level, string> = {
 };
 
 export function TodayView() {
-  const { profile, context, loading, calibrationFactor, setCalibrationReading, loadSampleFamily, t, lang } =
-    useAirCompass();
+  const {
+    profile,
+    context,
+    loading,
+    calibrationFactor,
+    setCalibrationReading,
+    loadSampleFamily,
+    t,
+    lang,
+  } = useAirCompass();
   const [showTable, setShowTable] = useState(false);
   const [calInput, setCalInput] = useState("");
 
@@ -41,7 +49,9 @@ export function TodayView() {
 
   const next24 = hours.slice(context.nowIndex, context.nowIndex + 24);
   const meanPm25 =
-    next24.length > 0 ? next24.reduce((a, b) => a + b.pm25, 0) / next24.length : nowPm25;
+    next24.length > 0
+      ? next24.reduce((a, b) => a + b.pm25, 0) / next24.length
+      : nowPm25;
   const todayAqi = aqiFromPm25(meanPm25);
   const todayLevel = levelOfPm25(meanPm25);
 
@@ -67,7 +77,9 @@ export function TodayView() {
   const avoidWin = findAvoidWindow(byClockHour);
   const bestWinLevel = bestWin ? levelOfPm25(bestWin.mean) : todayLevel;
 
-  const guide = guidanceData.guidance.find((g) => g.level === todayLevel) ?? guidanceData.guidance[0];
+  const guide =
+    guidanceData.guidance.find((g) => g.level === todayLevel) ??
+    guidanceData.guidance[0];
   const guidance = guide[lang];
 
   // SVG Chart dimensions
@@ -79,8 +91,14 @@ export function TodayView() {
   return (
     <div className="space-y-6">
       {!profile && (
-        <section aria-labelledby="landing-heading" className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-          <h1 id="landing-heading" className="text-2xl sm:text-3xl font-bold tracking-tight">
+        <section
+          aria-labelledby="landing-heading"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"
+        >
+          <h1
+            id="landing-heading"
+            className="text-2xl sm:text-3xl font-bold tracking-tight"
+          >
             {t("app.subtitle")}
           </h1>
           <p className="text-slate-600 dark:text-slate-300 max-w-2xl">
@@ -121,19 +139,25 @@ export function TodayView() {
       )}
 
       {/* AQI Hero */}
-      <section aria-label={t("today.today_level")} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section
+        aria-label={t("today.today_level")}
+        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+      >
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t("today.today_level")} ({t("today.aqi_label")})
           </div>
           <div className="text-4xl font-extrabold tabular-nums">{todayAqi}</div>
-          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${LEVEL_BADGE_CLASSES[todayLevel]}`}>
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${LEVEL_BADGE_CLASSES[todayLevel]}`}
+          >
             <span aria-hidden="true">{LEVEL_ICONS[todayLevel]}</span>
             <span>{t(`levels.${todayLevel}`)}</span>
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {t("today.pm25_24h_mean", { value: Math.round(meanPm25) })}
-            {calibrationFactor !== 1 && ` ${t("today.calibrated", { factor: calibrationFactor })}`}
+            {calibrationFactor !== 1 &&
+              ` ${t("today.calibrated", { factor: calibrationFactor })}`}
           </div>
         </div>
 
@@ -142,13 +166,17 @@ export function TodayView() {
             {t("today.now")} ({nowHour?.t.slice(11, 16) ?? "--:--"})
           </div>
           <div className="text-4xl font-extrabold tabular-nums">{nowAqi}</div>
-          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${LEVEL_BADGE_CLASSES[nowLevel]}`}>
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border ${LEVEL_BADGE_CLASSES[nowLevel]}`}
+          >
             <span aria-hidden="true">{LEVEL_ICONS[nowLevel]}</span>
             <span>{t(`levels.${nowLevel}`)}</span>
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {t("today.pm25_value", { value: Math.round(nowPm25) })} ·{" "}
-            {t("today.provider_aqi", { value: Math.round(nowHour?.usAqi ?? nowAqi) })}
+            {t("today.provider_aqi", {
+              value: Math.round(nowHour?.usAqi ?? nowAqi),
+            })}
           </div>
         </div>
 
@@ -159,23 +187,32 @@ export function TodayView() {
             </div>
             {naqiResult ? (
               <>
-                <div className="text-4xl font-extrabold tabular-nums">{naqiResult.index}</div>
+                <div className="text-4xl font-extrabold tabular-nums">
+                  {naqiResult.index}
+                </div>
                 <div className="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
                   {t(`naqi.categories.${naqiResult.category}`)}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {t("today.dominant", { value: naqiResult.dominant.toUpperCase() })}
+                  {t("today.dominant", {
+                    value: naqiResult.dominant.toUpperCase(),
+                  })}
                 </div>
               </>
             ) : (
-              <p className="text-sm text-slate-500 dark:text-slate-400">{t("today.insufficient_data")}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {t("today.insufficient_data")}
+              </p>
             )}
           </div>
         )}
       </section>
 
       {/* Windows strip */}
-      <section aria-label={t("today.next_24h")} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section
+        aria-label={t("today.next_24h")}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+      >
         <div className="p-4 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800">
           <div className="text-xs font-semibold uppercase text-teal-800 dark:text-teal-300">
             {t("today.go_out")}
@@ -184,7 +221,10 @@ export function TodayView() {
             {bestWinLevel >= 4
               ? t("today.no_good_window")
               : bestWin
-                ? t("today.best_window", { start: `${bestWin.start}:00`, end: `${bestWin.end}:00` })
+                ? t("today.best_window", {
+                    start: `${bestWin.start}:00`,
+                    end: `${bestWin.end}:00`,
+                  })
                 : "--"}
           </div>
           {bestWin && (
@@ -202,7 +242,10 @@ export function TodayView() {
             </div>
             <div className="text-lg font-bold mt-1">
               {avoidWin
-                ? t("today.avoid_window", { start: `${avoidWin.start}:00`, end: `${avoidWin.end}:00` })
+                ? t("today.avoid_window", {
+                    start: `${avoidWin.start}:00`,
+                    end: `${avoidWin.end}:00`,
+                  })
                 : "--"}
             </div>
             {avoidWin && (
@@ -217,7 +260,9 @@ export function TodayView() {
       {/* Hourly 24h SVG chart + accessible table toggle */}
       <section className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">{t("today.next_24h")} (PM2.5 µg/m³)</h2>
+          <h2 className="text-lg font-semibold">
+            {t("today.next_24h")} (PM2.5 µg/m³)
+          </h2>
           <button
             type="button"
             onClick={() => setShowTable((v) => !v)}
@@ -244,12 +289,30 @@ export function TodayView() {
                 const y = chartH - 20 - hPx;
                 const lv = levelOfPm25(h.pm25);
                 const fill =
-                  lv <= 1 ? "#0d9488" : lv === 2 ? "#d97706" : lv === 3 ? "#ea580c" : "#be123c";
+                  lv <= 1
+                    ? "#0d9488"
+                    : lv === 2
+                      ? "#d97706"
+                      : lv === 3
+                        ? "#ea580c"
+                        : "#be123c";
                 return (
                   <g key={h.t}>
-                    <rect x={x + 1} y={y} width={Math.max(2, barW - 3)} height={hPx} fill={fill} rx="2" />
+                    <rect
+                      x={x + 1}
+                      y={y}
+                      width={Math.max(2, barW - 3)}
+                      height={hPx}
+                      fill={fill}
+                      rx="2"
+                    />
                     {i % 4 === 0 && (
-                      <text x={x + 2} y={chartH - 4} fontSize="10" fill="#64748b">
+                      <text
+                        x={x + 2}
+                        y={chartH - 4}
+                        fontSize="10"
+                        fill="#64748b"
+                      >
                         {h.t.slice(11, 13)}
                       </text>
                     )}
@@ -266,7 +329,12 @@ export function TodayView() {
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
-              <text x="14" y={Math.max(12, whoY - 4)} fontSize="10" fill="#0f766e">
+              <text
+                x="14"
+                y={Math.max(12, whoY - 4)}
+                fontSize="10"
+                fill="#0f766e"
+              >
                 {t("today.who_ref")}
               </text>
             </svg>
@@ -286,10 +354,17 @@ export function TodayView() {
                 {next24.map((h) => {
                   const lv = levelOfPm25(h.pm25);
                   return (
-                    <tr key={h.t} className="border-b border-slate-100 dark:border-slate-800">
+                    <tr
+                      key={h.t}
+                      className="border-b border-slate-100 dark:border-slate-800"
+                    >
                       <td className="py-1.5 pr-4">{h.t.slice(11, 16)}</td>
-                      <td className="py-1.5 pr-4 tabular-nums">{Math.round(h.pm25)}</td>
-                      <td className="py-1.5 pr-4 tabular-nums">{aqiFromPm25(h.pm25)}</td>
+                      <td className="py-1.5 pr-4 tabular-nums">
+                        {Math.round(h.pm25)}
+                      </td>
+                      <td className="py-1.5 pr-4 tabular-nums">
+                        {aqiFromPm25(h.pm25)}
+                      </td>
                       <td className="py-1.5">{t(`levels.${lv}`)}</td>
                     </tr>
                   );
@@ -305,11 +380,15 @@ export function TodayView() {
         <h2 className="text-lg font-semibold">{t("today.health_guidance")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div className="font-semibold mb-1">{t("today.everyone_label")}</div>
+            <div className="font-semibold mb-1">
+              {t("today.everyone_label")}
+            </div>
             <p>{guidance.everyone}</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-            <div className="font-semibold mb-1">{t("today.sensitive_label")}</div>
+            <div className="font-semibold mb-1">
+              {t("today.sensitive_label")}
+            </div>
             <p>{guidance.sensitive}</p>
           </div>
         </div>
@@ -320,7 +399,9 @@ export function TodayView() {
             </span>
             {profile.household.children > 0 && (
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200">
-                {t("today.children_count", { count: profile.household.children })}
+                {t("today.children_count", {
+                  count: profile.household.children,
+                })}
               </span>
             )}
             {profile.household.seniors > 0 && (
@@ -329,7 +410,10 @@ export function TodayView() {
               </span>
             )}
             {profile.household.conditions.map((c) => (
-              <span key={c} className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-200">
+              <span
+                key={c}
+                className="px-3 py-1 rounded-full text-xs font-medium bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-200"
+              >
                 {t(`groups.${c}`)}
               </span>
             ))}
@@ -354,7 +438,9 @@ export function TodayView() {
         />
         <button
           type="button"
-          onClick={() => setCalibrationReading(calInput ? Number(calInput) : null)}
+          onClick={() =>
+            setCalibrationReading(calInput ? Number(calInput) : null)
+          }
           className="min-h-[44px] px-4 py-1.5 rounded-lg bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 text-sm font-medium"
         >
           {t("today.apply")}

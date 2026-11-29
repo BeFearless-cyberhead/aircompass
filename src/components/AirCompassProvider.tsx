@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import type { Profile, AirContext, PlanResult, Lang } from "@/lib/types";
 import { getDemoContext, SAMPLE_PLACE } from "@/lib/providers/demo";
 import enStrings from "@/i18n/en.json";
@@ -65,7 +71,11 @@ interface AirCompassState {
 
 const Ctx = createContext<AirCompassState | null>(null);
 
-export function AirCompassProvider({ children }: { children: React.ReactNode }) {
+export function AirCompassProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [context, setContext] = useState<AirContext>(() => getDemoContext());
   const [planResult, setPlanResult] = useState<PlanResult | null>(null);
@@ -73,15 +83,23 @@ export function AirCompassProvider({ children }: { children: React.ReactNode }) 
   const [demoMode, setDemoMode] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
   const [calibrationFactor, setCalibrationFactor] = useState<number>(1);
-  const [rawContext, setRawContext] = useState<AirContext>(() => getDemoContext());
+  const [rawContext, setRawContext] = useState<AirContext>(() =>
+    getDemoContext(),
+  );
 
-  const applyCalibration = useCallback((ctx: AirContext, factor: number): AirContext => {
-    if (factor === 1) return ctx;
-    return {
-      ...ctx,
-      hours: ctx.hours.map((h) => ({ ...h, pm25: Math.round(h.pm25 * factor * 10) / 10 })),
-    };
-  }, []);
+  const applyCalibration = useCallback(
+    (ctx: AirContext, factor: number): AirContext => {
+      if (factor === 1) return ctx;
+      return {
+        ...ctx,
+        hours: ctx.hours.map((h) => ({
+          ...h,
+          pm25: Math.round(h.pm25 * factor * 10) / 10,
+        })),
+      };
+    },
+    [],
+  );
 
   const fetchContextAndPlan = useCallback(
     async (p: Profile, useDemo: boolean, factor: number) => {
@@ -90,9 +108,15 @@ export function AirCompassProvider({ children }: { children: React.ReactNode }) 
         const ctxRes = await fetch("/api/context", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lat: p.place.lat, lon: p.place.lon, demo: useDemo }),
+          body: JSON.stringify({
+            lat: p.place.lat,
+            lon: p.place.lon,
+            demo: useDemo,
+          }),
         });
-        const baseCtx: AirContext = ctxRes.ok ? await ctxRes.json() : getDemoContext();
+        const baseCtx: AirContext = ctxRes.ok
+          ? await ctxRes.json()
+          : getDemoContext();
         baseCtx.place = p.place;
         setRawContext(baseCtx);
         const calibrated = applyCalibration(baseCtx, factor);
@@ -211,7 +235,13 @@ export function AirCompassProvider({ children }: { children: React.ReactNode }) 
       setRawContext(base);
       setContext(applyCalibration(base, calibrationFactor));
     }
-  }, [demoMode, profile, calibrationFactor, fetchContextAndPlan, applyCalibration]);
+  }, [
+    demoMode,
+    profile,
+    calibrationFactor,
+    fetchContextAndPlan,
+    applyCalibration,
+  ]);
 
   const setCalibrationReading = useCallback(
     (observedPm25: number | null) => {
@@ -221,7 +251,10 @@ export function AirCompassProvider({ children }: { children: React.ReactNode }) 
         return;
       }
       const modelledNow = rawContext.hours[rawContext.nowIndex]?.pm25 ?? 1;
-      const r = Math.min(3, Math.max(0.5, observedPm25 / Math.max(modelledNow, 1)));
+      const r = Math.min(
+        3,
+        Math.max(0.5, observedPm25 / Math.max(modelledNow, 1)),
+      );
       const rounded = Math.round(r * 100) / 100;
       setCalibrationFactor(rounded);
       setContext(applyCalibration(rawContext, rounded));
@@ -292,6 +325,7 @@ export function AirCompassProvider({ children }: { children: React.ReactNode }) 
 
 export function useAirCompass() {
   const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useAirCompass must be used inside AirCompassProvider");
+  if (!ctx)
+    throw new Error("useAirCompass must be used inside AirCompassProvider");
   return ctx;
 }

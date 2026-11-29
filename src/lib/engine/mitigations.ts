@@ -28,7 +28,11 @@ function actionTitle(lang: Lang, actionId: string): string {
 }
 
 /** Append one mitigation line per negative-impact card that is actually in the plan. */
-export function withTradeoffMitigations(plan: Plan, ranked: RankedAction[], lang: Lang): Plan {
+export function withTradeoffMitigations(
+  plan: Plan,
+  ranked: RankedAction[],
+  lang: Lang,
+): Plan {
   const cardIds = new Set(plan.cards.map((c) => c.actionId));
   const lines = [...plan.tradeoffs];
 
@@ -36,7 +40,9 @@ export function withTradeoffMitigations(plan: Plan, ranked: RankedAction[], lang
     if (r.impact.exposureDeltaUgM3 >= 0 || !cardIds.has(r.action.id)) continue;
     const title = actionTitle(lang, r.action.id);
     if (lines.some((line) => line.includes(title))) continue;
-    lines.push(`${title}: ${text(lang, MITIGATION_KEY[r.action.id] ?? "default")}`);
+    lines.push(
+      `${title}: ${text(lang, MITIGATION_KEY[r.action.id] ?? "default")}`,
+    );
   }
 
   return { ...plan, tradeoffs: lines };

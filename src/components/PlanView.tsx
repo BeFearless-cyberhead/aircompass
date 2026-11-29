@@ -11,7 +11,8 @@ import { MYTHS } from "@/lib/engine/myths";
 type Tab = "routine" | "indoor" | "swap";
 
 export function PlanView() {
-  const { profile, context, planResult, loading, loadSampleFamily, t } = useAirCompass();
+  const { profile, context, planResult, loading, loadSampleFamily, t } =
+    useAirCompass();
   const [tab, setTab] = useState<Tab>("routine");
 
   const baseline = useMemo(
@@ -23,7 +24,9 @@ export function PlanView() {
     return (
       <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
         <h1 className="text-2xl font-bold">{t("nav.plan")}</h1>
-        <p className="text-slate-600 dark:text-slate-300">{t("plan.empty_body")}</p>
+        <p className="text-slate-600 dark:text-slate-300">
+          {t("plan.empty_body")}
+        </p>
         <div className="flex gap-3">
           <button
             type="button"
@@ -57,28 +60,43 @@ export function PlanView() {
     return def?.section === tab;
   });
 
-  const displayCards = cards.length > 0 ? cards : plan?.cards ?? [];
+  const displayCards = cards.length > 0 ? cards : (plan?.cards ?? []);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{plan?.headline ?? t("nav.plan")}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {plan?.headline ?? t("nav.plan")}
+          </h1>
           {plan?.summary && (
-            <p className="text-slate-600 dark:text-slate-300 mt-1">{plan.summary}</p>
+            <p className="text-slate-600 dark:text-slate-300 mt-1">
+              {plan.summary}
+            </p>
           )}
         </div>
-        <span data-testid="plan-outcome" className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700">
+        <span
+          data-testid="plan-outcome"
+          className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+        >
           {outcomeBadge}
         </span>
       </div>
 
       <div aria-live="polite" className="sr-only">
-        {loading ? t("app.loading") : plan ? t("plan.updated", { count: plan.cards.length }) : ""}
+        {loading
+          ? t("app.loading")
+          : plan
+            ? t("plan.updated", { count: plan.cards.length })
+            : ""}
       </div>
 
       {/* Section tabs */}
-      <div role="tablist" aria-label={t("plan.sections_label")} className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div
+        role="tablist"
+        aria-label={t("plan.sections_label")}
+        className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2"
+      >
         {(["routine", "indoor", "swap"] as const).map((section) => (
           <button
             key={section}
@@ -103,7 +121,13 @@ export function PlanView() {
           const def = getAction(card.actionId);
           const impact =
             def && baseline
-              ? computeImpact(def, profile, baseline, context.hours, context.nowIndex)
+              ? computeImpact(
+                  def,
+                  profile,
+                  baseline,
+                  context.hours,
+                  context.nowIndex,
+                )
               : null;
           const isTradeoff = impact && impact.exposureDeltaUgM3 < 0;
 
@@ -134,14 +158,20 @@ export function PlanView() {
                 )}
               </div>
 
-              <p className="text-sm text-slate-700 dark:text-slate-300">{card.why}</p>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{t("plan.when", { value: card.when })}</div>
+              <p className="text-sm text-slate-700 dark:text-slate-300">
+                {card.why}
+              </p>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {t("plan.when", { value: card.when })}
+              </div>
 
-              {impact?.co2eKgPerYear !== undefined && impact.co2eKgPerYear > 0 && (
-                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  {t("plan.co2e_savings")}: {Math.round(impact.co2eKgPerYear)} {t("impact.per_year")}
-                </div>
-              )}
+              {impact?.co2eKgPerYear !== undefined &&
+                impact.co2eKgPerYear > 0 && (
+                  <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    {t("plan.co2e_savings")}: {Math.round(impact.co2eKgPerYear)}{" "}
+                    {t("impact.per_year")}
+                  </div>
+                )}
 
               {card.steps.length > 0 && (
                 <ul className="list-disc list-inside text-sm space-y-1 text-slate-600 dark:text-slate-400">
@@ -159,7 +189,11 @@ export function PlanView() {
                   <div className="pt-2 space-y-1">
                     <p>{impact.method}</p>
                     {impact.assumptions.length > 0 && (
-                      <p>{t("plan.assumptions", { value: impact.assumptions.join("; ") })}</p>
+                      <p>
+                        {t("plan.assumptions", {
+                          value: impact.assumptions.join("; "),
+                        })}
+                      </p>
                     )}
                     <p>{t("plan.confidence", { value: impact.confidence })}</p>
                   </div>
@@ -179,7 +213,9 @@ export function PlanView() {
               <ul className="space-y-2 text-sm">
                 {plan.memberNotes.map((n, idx) => (
                   <li key={idx}>
-                    <span className="font-semibold capitalize">{n.group}: </span>
+                    <span className="font-semibold capitalize">
+                      {n.group}:{" "}
+                    </span>
                     {n.note}
                   </li>
                 ))}
@@ -204,10 +240,17 @@ export function PlanView() {
         <h2 className="text-lg font-bold">{t("plan.common_myths")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MYTHS.map((m) => (
-            <div key={m.id} className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+            <div
+              key={m.id}
+              className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1"
+            >
               <div className="font-semibold text-sm">{t(m.i18nKey)}</div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">{t(`${m.i18nKey}_fact`)}</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{t("plan.source", { value: m.source })}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                {t(`${m.i18nKey}_fact`)}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t("plan.source", { value: m.source })}
+              </p>
             </div>
           ))}
         </div>

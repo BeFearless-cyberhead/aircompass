@@ -7,7 +7,7 @@ import type { CommuteMode } from "../types";
 /** kg CO₂e per passenger-km (starter values, replace with DEFRA/India GHG Program factors) */
 export const EMISSION_FACTORS: Record<CommuteMode, number> = {
   car: 0.17,
-  two_wheeler: 0.10,
+  two_wheeler: 0.1,
   auto: 0.09,
   bus: 0.07,
   metro: 0.035,
@@ -33,14 +33,12 @@ export function co2ePerYear(
  * Returns [low, high] in kg CO₂e/yr
  */
 export function idlingRange(): [number, number] {
-  const minL = 0.6, maxL = 1.0;
+  const minL = 0.6,
+    maxL = 1.0;
   const minPerDay = 5 / 60; // 5 minutes in hours
   const days = 250;
   const kgPerL = 2.3;
-  return [
-    minL * minPerDay * days * kgPerL,
-    maxL * minPerDay * days * kgPerL,
-  ];
+  return [minL * minPerDay * days * kgPerL, maxL * minPerDay * days * kgPerL];
 }
 
 /** Trip chaining: assume 10% fewer km (range 5–15%). Returns [low, high] annual savings in kg CO₂e. */

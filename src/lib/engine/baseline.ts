@@ -16,7 +16,8 @@ export function buildBaselineScenario(profile: Profile): Scenario {
   }
 
   // Owned purifier runs 18–22 in the baseline (documented assumption).
-  const purifierHours = profile.home.purifier !== "none" ? [18, 19, 20, 21] : [];
+  const purifierHours =
+    profile.home.purifier !== "none" ? [18, 19, 20, 21] : [];
 
   return {
     windowsOpenHours,

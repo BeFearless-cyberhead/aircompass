@@ -39,7 +39,13 @@ export function computeImpact(
   const deltas: number[] = [];
 
   for (const params of ALL_PARAM_SETS) {
-    const baseline = computeExposure(profile, baselineScenario, hours, nowIndex, params);
+    const baseline = computeExposure(
+      profile,
+      baselineScenario,
+      hours,
+      nowIndex,
+      params,
+    );
     const modified = action.edit(baselineScenario, editContext);
     const after = computeExposure(profile, modified, hours, nowIndex, params);
     // positive delta = better (lower exposure)
@@ -47,9 +53,21 @@ export function computeImpact(
   }
 
   // Base set result
-  const baseBaseline = computeExposure(profile, baselineScenario, hours, nowIndex, BASE);
+  const baseBaseline = computeExposure(
+    profile,
+    baselineScenario,
+    hours,
+    nowIndex,
+    BASE,
+  );
   const baseModified = action.edit(baselineScenario, editContext);
-  const baseAfter = computeExposure(profile, baseModified, hours, nowIndex, BASE);
+  const baseAfter = computeExposure(
+    profile,
+    baseModified,
+    hours,
+    nowIndex,
+    BASE,
+  );
   const baseDelta = baseBaseline - baseAfter;
   const basePct = baseBaseline > 0 ? (baseDelta / baseBaseline) * 100 : 0;
 
@@ -66,7 +84,8 @@ export function computeImpact(
     exposureRangeUgM3: [minDelta, maxDelta],
     co2eKgPerYear: co2e,
     confidence: baseDelta < 0 ? "low" : "medium",
-    method: action.method ?? "Exposure model comparison under three parameter sets",
+    method:
+      action.method ?? "Exposure model comparison under three parameter sets",
     assumptions: action.assumptions ?? [],
   };
 }

@@ -2,7 +2,14 @@
  * Action ranking and selection (§5.9).
  * Filter → score → top 14 with ≥ 2 per section → send to LLM.
  */
-import type { Profile, AirContext, Scenario, HourPoint, Level, Impact } from "../types";
+import type {
+  Profile,
+  AirContext,
+  Scenario,
+  HourPoint,
+  Level,
+  Impact,
+} from "../types";
 import { CATALOG, type ActionDef } from "./catalog";
 import { computeImpact } from "./impact";
 import { levelOfPm25 } from "./bands";
@@ -39,7 +46,8 @@ export function selectActions(
   for (let i = 0; i < 24 && nowIndex + i < hours.length; i++) {
     next24.push(hours[nowIndex + i].pm25);
   }
-  const meanPm25 = next24.length > 0 ? next24.reduce((a, b) => a + b, 0) / next24.length : 0;
+  const meanPm25 =
+    next24.length > 0 ? next24.reduce((a, b) => a + b, 0) / next24.length : 0;
   const level: Level = levelOfPm25(meanPm25);
 
   const groups = householdGroups(profile);
@@ -58,14 +66,22 @@ export function selectActions(
     // Audience check: at least one group matches
     if (!action.audience.some((a) => groups.includes(a))) continue;
 
-    const impact = computeImpact(action, profile, baselineScenario, hours, nowIndex);
+    const impact = computeImpact(
+      action,
+      profile,
+      baselineScenario,
+      hours,
+      nowIndex,
+    );
 
     // Score: 0.6·exposure + 0.2·co2e + 0.1·audience + 0.1·ease
-    const exposureScore = impact.kind === "quantified"
-      ? 0.6 * Math.min(Math.max(impact.exposureDeltaPct, 0), 50) / 50
-      : 0;
+    const exposureScore =
+      impact.kind === "quantified"
+        ? (0.6 * Math.min(Math.max(impact.exposureDeltaPct, 0), 50)) / 50
+        : 0;
     const co2eScore = 0.2 * Math.min((impact.co2eKgPerYear ?? 0) / 500, 1);
-    const audienceMatch = action.audience.filter((a) => groups.includes(a)).length / groups.length;
+    const audienceMatch =
+      action.audience.filter((a) => groups.includes(a)).length / groups.length;
     const audienceScore = 0.1 * audienceMatch;
     const easeScore = 0.1 * (1 - (action.cost + action.effort) / 5);
 
@@ -84,7 +100,11 @@ export function selectActions(
 
   // Ensure ≥ 2 per section in top 14
   const result: RankedAction[] = [];
-  const sectionCount: Record<string, number> = { routine: 0, indoor: 0, swap: 0 };
+  const sectionCount: Record<string, number> = {
+    routine: 0,
+    indoor: 0,
+    swap: 0,
+  };
 
   // First pass: take top scored items
   for (const c of candidates) {
@@ -103,9 +123,13 @@ export function selectActions(
       for (const e of extras) {
         if (result.length >= 14) {
           // Replace the lowest-scored item from an over-represented section
-          const overSection = Object.entries(sectionCount).find(([, v]) => v > 3)?.[0];
+          const overSection = Object.entries(sectionCount).find(
+            ([, v]) => v > 3,
+          )?.[0];
           if (overSection) {
-            const idx = result.findLastIndex((r) => r.action.section === overSection);
+            const idx = result.findLastIndex(
+              (r) => r.action.section === overSection,
+            );
             if (idx >= 0) {
               sectionCount[overSection]--;
               result.splice(idx, 1);

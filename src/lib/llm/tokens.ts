@@ -72,9 +72,12 @@ export function buildTokens(
   // Impact tokens for each action
   for (const imp of impacts) {
     const id = imp.actionId;
-    tokens[`impact.${id}.pct`] = `${Math.abs(Math.round(imp.exposureDeltaPct))} %`;
-    tokens[`impact.${id}.ugm3`] = `${Math.abs(Math.round(imp.exposureDeltaUgM3))} µg/m³`;
-    tokens[`impact.${id}.range`] = `${Math.round(imp.exposureRangeUgM3[0])}–${Math.round(imp.exposureRangeUgM3[1])} µg/m³`;
+    tokens[`impact.${id}.pct`] =
+      `${Math.abs(Math.round(imp.exposureDeltaPct))} %`;
+    tokens[`impact.${id}.ugm3`] =
+      `${Math.abs(Math.round(imp.exposureDeltaUgM3))} µg/m³`;
+    tokens[`impact.${id}.range`] =
+      `${Math.round(imp.exposureRangeUgM3[0])}–${Math.round(imp.exposureRangeUgM3[1])} µg/m³`;
     if (imp.co2eKgPerYear !== undefined) {
       tokens[`co2e.${id}`] = `${Math.round(imp.co2eKgPerYear)} kg CO₂e/yr`;
     }

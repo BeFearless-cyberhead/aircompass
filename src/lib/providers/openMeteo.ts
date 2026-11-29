@@ -19,11 +19,13 @@ const HourlyAirSchema = z.object({
 const AirResponseSchema = z.object({
   hourly: HourlyAirSchema,
   utc_offset_seconds: z.number().optional(),
-  current: z.object({
-    us_aqi: z.number().nullable().optional(),
-    pm2_5: z.number().nullable().optional(),
-    pm10: z.number().nullable().optional(),
-  }).optional(),
+  current: z
+    .object({
+      us_aqi: z.number().nullable().optional(),
+      pm2_5: z.number().nullable().optional(),
+      pm10: z.number().nullable().optional(),
+    })
+    .optional(),
 });
 
 const HourlyWeatherSchema = z.object({
@@ -37,11 +39,17 @@ const WeatherResponseSchema = z.object({
   hourly: HourlyWeatherSchema,
 });
 
-async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 5000,
+): Promise<Response> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal, next: { revalidate: 3600 } });
+    const res = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: 3600 },
+    });
     return res;
   } finally {
     clearTimeout(id);
@@ -71,7 +79,11 @@ function isEurope(lat: number, lon: number): boolean {
 export async function fetchAirContext(
   lat: number,
   lon: number,
-): Promise<AirContext & { weatherHours?: { tempC: number; rh: number; windKmh: number }[] }> {
+): Promise<
+  AirContext & {
+    weatherHours?: { tempC: number; rh: number; windKmh: number }[];
+  }
+> {
   const rlat = round1(lat);
   const rlon = round1(lon);
 
@@ -128,13 +140,17 @@ export async function fetchAirContext(
   // Find nowIndex using the location's UTC offset (Open-Meteo returns local time strings).
   const now = new Date();
   const offsetMs = (air.utc_offset_seconds ?? 0) * 1000;
-  const nowLocalStr = new Date(now.getTime() + offsetMs).toISOString().slice(0, 13);
+  const nowLocalStr = new Date(now.getTime() + offsetMs)
+    .toISOString()
+    .slice(0, 13);
   let nowIndex = 0;
   for (let i = 0; i < hours.length; i++) {
     if (hours[i].t.slice(0, 13) <= nowLocalStr) nowIndex = i;
   }
 
-  const dataNote = isEurope(lat, lon) ? "cams_europe_11km" as const : "cams_global_25_45km" as const;
+  const dataNote = isEurope(lat, lon)
+    ? ("cams_europe_11km" as const)
+    : ("cams_global_25_45km" as const);
 
   return {
     place: { name: "", lat: rlat, lon: rlon, country: "" },

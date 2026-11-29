@@ -32,7 +32,14 @@ export const ACTION_IDS = [
 
 export type ActionId = (typeof ACTION_IDS)[number];
 
-export const GROUPS = ["child", "senior", "respiratory", "cardiac", "pregnant", "adult"] as const;
+export const GROUPS = [
+  "child",
+  "senior",
+  "respiratory",
+  "cardiac",
+  "pregnant",
+  "adult",
+] as const;
 
 const ActionIdEnum = z.enum(ACTION_IDS);
 const GroupEnum = z.enum(GROUPS);
@@ -84,7 +91,16 @@ export const ProfileSchema = z
       roomAreaM2: z.number().min(4).max(200),
     }),
     commute: z.object({
-      mode: z.enum(["walk", "cycle", "two_wheeler", "auto", "bus", "metro", "car", "wfh"]),
+      mode: z.enum([
+        "walk",
+        "cycle",
+        "two_wheeler",
+        "auto",
+        "bus",
+        "metro",
+        "car",
+        "wfh",
+      ]),
       km: z.number().min(0).max(200),
       daysPerWeek: z.number().int().min(0).max(7),
     }),
@@ -118,14 +134,21 @@ export const AirContextSchema = z
       country: z.string().length(2),
     }),
     source: z.enum(["live", "demo"]),
-    dataNote: z.enum(["cams_europe_11km", "cams_global_25_45km", "recorded", "illustrative"]),
+    dataNote: z.enum([
+      "cams_europe_11km",
+      "cams_global_25_45km",
+      "recorded",
+      "illustrative",
+    ]),
     recordedDate: z.string().max(10).optional(),
     fetchedAt: z.string().max(40),
     hours: z.array(HourPointSchema).min(1).max(96),
     nowIndex: z.number().int().min(0).max(95),
   })
   .strict()
-  .refine((c) => c.nowIndex < c.hours.length, { message: "nowIndex must point inside hours" });
+  .refine((c) => c.nowIndex < c.hours.length, {
+    message: "nowIndex must point inside hours",
+  });
 
 export const ContextRequestSchema = z
   .object({
@@ -145,7 +168,12 @@ export const PlanRequestSchema = z
 export const ChatRequestSchema = z
   .object({
     message: z.string().min(1).max(500),
-    history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() })).max(6).optional(),
+    history: z
+      .array(
+        z.object({ role: z.enum(["user", "assistant"]), content: z.string() }),
+      )
+      .max(6)
+      .optional(),
     profile: ProfileSchema,
     context: AirContextSchema,
   })
@@ -157,7 +185,18 @@ export const ScenarioChangeSchema = z
     purifier: z.enum(["none", "hepa", "diy"]).optional(),
     exerciseHour: z.number().int().min(0).max(23).nullable().optional(),
     exerciseIndoors: z.boolean().optional(),
-    commuteMode: z.enum(["walk", "cycle", "two_wheeler", "auto", "bus", "metro", "car", "wfh"]).optional(),
+    commuteMode: z
+      .enum([
+        "walk",
+        "cycle",
+        "two_wheeler",
+        "auto",
+        "bus",
+        "metro",
+        "car",
+        "wfh",
+      ])
+      .optional(),
     commuteDaysPerWeek: z.number().int().min(0).max(7).optional(),
     n95Outdoors: z.boolean().optional(),
     cookVent: z.boolean().optional(),

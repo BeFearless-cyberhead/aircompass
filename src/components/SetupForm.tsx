@@ -17,19 +17,23 @@ export function SetupForm() {
   const [adults, setAdults] = useState(initial.household.adults);
   const [children, setChildren] = useState(initial.household.children);
   const [seniors, setSeniors] = useState(initial.household.seniors);
-  const [conditions, setConditions] = useState<("respiratory" | "cardiac" | "pregnant")[]>(
-    initial.household.conditions,
-  );
+  const [conditions, setConditions] = useState<
+    ("respiratory" | "cardiac" | "pregnant")[]
+  >(initial.household.conditions);
   const [homeType, setHomeType] = useState(initial.home.type);
   const [windows, setWindows] = useState(initial.home.windows);
   const [ac, setAc] = useState(initial.home.ac);
   const [purifier, setPurifier] = useState(initial.home.purifier);
   const [cooking, setCooking] = useState(initial.home.cooking);
   const [roomAreaM2, setRoomAreaM2] = useState(initial.home.roomAreaM2);
-  const [commuteMode, setCommuteMode] = useState<CommuteMode>(initial.commute.mode);
+  const [commuteMode, setCommuteMode] = useState<CommuteMode>(
+    initial.commute.mode,
+  );
   const [km, setKm] = useState(initial.commute.km);
   const [daysPerWeek, setDaysPerWeek] = useState(initial.commute.daysPerWeek);
-  const [morningExercise, setMorningExercise] = useState(initial.habits.morningOutdoorExercise);
+  const [morningExercise, setMorningExercise] = useState(
+    initial.habits.morningOutdoorExercise,
+  );
   const [schoolRun, setSchoolRun] = useState(initial.habits.schoolRun);
   const [budget, setBudget] = useState(initial.budget);
   const [notes, setNotes] = useState(initial.notes ?? "");
@@ -40,7 +44,9 @@ export function SetupForm() {
   async function handleSearchPlace() {
     if (!searchQuery.trim()) return;
     try {
-      const res = await fetch(`/api/geocode?q=${encodeURIComponent(searchQuery.trim())}`);
+      const res = await fetch(
+        `/api/geocode?q=${encodeURIComponent(searchQuery.trim())}`,
+      );
       if (res.ok) {
         const data = (await res.json()) as { results: GeoResult[] };
         setGeoResults(data.results);
@@ -72,7 +78,9 @@ export function SetupForm() {
   }
 
   function toggleCondition(c: "respiratory" | "cardiac" | "pregnant") {
-    setConditions((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+    setConditions((prev) =>
+      prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c],
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -99,20 +107,32 @@ export function SetupForm() {
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="max-w-2xl space-y-6">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight">
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      className="max-w-2xl space-y-6"
+    >
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-2xl font-bold tracking-tight"
+      >
         {t("setup.title")}
       </h1>
 
       {error && (
-        <div role="alert" className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950 border border-rose-300 text-rose-800 dark:text-rose-200 text-sm">
+        <div
+          role="alert"
+          className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950 border border-rose-300 text-rose-800 dark:text-rose-200 text-sm"
+        >
           {error}
         </div>
       )}
 
       {/* Location */}
       <fieldset className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-        <legend className="text-base font-semibold px-1">{t("setup.place")}</legend>
+        <legend className="text-base font-semibold px-1">
+          {t("setup.place")}
+        </legend>
         <div className="flex flex-wrap gap-2">
           <label htmlFor="place-search" className="sr-only">
             {t("setup.place_search")}
@@ -147,13 +167,19 @@ export function SetupForm() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPlace({ name: g.name, lat: g.lat, lon: g.lon, country: g.country || "IN" });
+                    setPlace({
+                      name: g.name,
+                      lat: g.lat,
+                      lon: g.lon,
+                      country: g.country || "IN",
+                    });
                     setSearchQuery(g.name);
                     setGeoResults([]);
                   }}
                   className="w-full text-left px-3 py-2.5 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]"
                 >
-                  {g.name} {g.region ? `(${g.region}, ${g.country})` : `(${g.country})`}
+                  {g.name}{" "}
+                  {g.region ? `(${g.region}, ${g.country})` : `(${g.country})`}
                 </button>
               </li>
             ))}
@@ -171,7 +197,9 @@ export function SetupForm() {
 
       {/* Household */}
       <fieldset className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-        <legend className="text-base font-semibold px-1">{t("setup.household")}</legend>
+        <legend className="text-base font-semibold px-1">
+          {t("setup.household")}
+        </legend>
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label htmlFor="adults" className="block text-sm font-medium mb-1">
@@ -188,7 +216,10 @@ export function SetupForm() {
             />
           </div>
           <div>
-            <label htmlFor="children" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="children"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.children")}
             </label>
             <input
@@ -218,10 +249,15 @@ export function SetupForm() {
         </div>
 
         <div className="space-y-2">
-          <span className="block text-sm font-medium">{t("setup.conditions")}</span>
+          <span className="block text-sm font-medium">
+            {t("setup.conditions")}
+          </span>
           <div className="flex flex-wrap gap-3">
             {(["respiratory", "cardiac", "pregnant"] as const).map((c) => (
-              <label key={c} className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <label
+                key={c}
+                className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+              >
                 <input
                   type="checkbox"
                   checked={conditions.includes(c)}
@@ -237,16 +273,23 @@ export function SetupForm() {
 
       {/* Home */}
       <fieldset className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-        <legend className="text-base font-semibold px-1">{t("setup.home")}</legend>
+        <legend className="text-base font-semibold px-1">
+          {t("setup.home")}
+        </legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="home-type" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="home-type"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.home_type")}
             </label>
             <select
               id="home-type"
               value={homeType}
-              onChange={(e) => setHomeType(e.target.value as "apartment" | "house")}
+              onChange={(e) =>
+                setHomeType(e.target.value as "apartment" | "house")
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="apartment">{t("setup.apartment")}</option>
@@ -260,7 +303,9 @@ export function SetupForm() {
             <select
               id="windows"
               value={windows}
-              onChange={(e) => setWindows(e.target.value as "sealed" | "normal" | "leaky")}
+              onChange={(e) =>
+                setWindows(e.target.value as "sealed" | "normal" | "leaky")
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="sealed">{t("setup.sealed")}</option>
@@ -269,13 +314,18 @@ export function SetupForm() {
             </select>
           </div>
           <div>
-            <label htmlFor="purifier" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="purifier"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.purifier")}
             </label>
             <select
               id="purifier"
               value={purifier}
-              onChange={(e) => setPurifier(e.target.value as "none" | "hepa" | "diy")}
+              onChange={(e) =>
+                setPurifier(e.target.value as "none" | "hepa" | "diy")
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="none">{t("setup.none")}</option>
@@ -290,7 +340,11 @@ export function SetupForm() {
             <select
               id="cooking"
               value={cooking}
-              onChange={(e) => setCooking(e.target.value as "lpg" | "induction" | "biomass" | "other")}
+              onChange={(e) =>
+                setCooking(
+                  e.target.value as "lpg" | "induction" | "biomass" | "other",
+                )
+              }
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="lpg">{t("setup.lpg")}</option>
@@ -300,7 +354,10 @@ export function SetupForm() {
             </select>
           </div>
           <div>
-            <label htmlFor="room-size" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="room-size"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.room_size")}
             </label>
             <input
@@ -315,7 +372,12 @@ export function SetupForm() {
           </div>
           <div className="flex items-end">
             <label className="inline-flex items-center gap-2 min-h-[44px] cursor-pointer">
-              <input type="checkbox" checked={ac} onChange={(e) => setAc(e.target.checked)} className="w-4 h-4" />
+              <input
+                type="checkbox"
+                checked={ac}
+                onChange={(e) => setAc(e.target.checked)}
+                className="w-4 h-4"
+              />
               <span className="text-sm">{t("setup.ac")}</span>
             </label>
           </div>
@@ -324,10 +386,15 @@ export function SetupForm() {
 
       {/* Commute & Habits */}
       <fieldset className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-        <legend className="text-base font-semibold px-1">{t("setup.commute")}</legend>
+        <legend className="text-base font-semibold px-1">
+          {t("setup.commute")}
+        </legend>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="commute-mode" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="commute-mode"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.mode")}
             </label>
             <select
@@ -336,7 +403,18 @@ export function SetupForm() {
               onChange={(e) => setCommuteMode(e.target.value as CommuteMode)}
               className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
-              {(["car", "two_wheeler", "auto", "bus", "metro", "walk", "cycle", "wfh"] as const).map((m) => (
+              {(
+                [
+                  "car",
+                  "two_wheeler",
+                  "auto",
+                  "bus",
+                  "metro",
+                  "walk",
+                  "cycle",
+                  "wfh",
+                ] as const
+              ).map((m) => (
                 <option key={m} value={m}>
                   {t(`setup.${m}`)}
                 </option>
@@ -344,7 +422,10 @@ export function SetupForm() {
             </select>
           </div>
           <div>
-            <label htmlFor="commute-km" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="commute-km"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.km")}
             </label>
             <input
@@ -358,7 +439,10 @@ export function SetupForm() {
             />
           </div>
           <div>
-            <label htmlFor="commute-days" className="block text-sm font-medium mb-1">
+            <label
+              htmlFor="commute-days"
+              className="block text-sm font-medium mb-1"
+            >
               {t("setup.days_per_week")}
             </label>
             <input
@@ -401,7 +485,9 @@ export function SetupForm() {
           <select
             id="budget"
             value={budget}
-            onChange={(e) => setBudget(e.target.value as "zero" | "low" | "medium")}
+            onChange={(e) =>
+              setBudget(e.target.value as "zero" | "low" | "medium")
+            }
             className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
           >
             <option value="zero">{t("setup.zero")}</option>

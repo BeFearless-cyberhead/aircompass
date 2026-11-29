@@ -35,16 +35,31 @@ export function simulateScenario(
   // Apply changes to baseline
   const modified: Scenario = {
     ...baseline,
-    ...(parsed.windowsOpenHours !== undefined && { windowsOpenHours: parsed.windowsOpenHours }),
+    ...(parsed.windowsOpenHours !== undefined && {
+      windowsOpenHours: parsed.windowsOpenHours,
+    }),
     ...(parsed.purifier !== undefined && {
       purifier: parsed.purifier,
-      purifierHours: parsed.purifier !== "none" ? Array.from({ length: 24 }, (_, i) => i) : [],
+      purifierHours:
+        parsed.purifier !== "none"
+          ? Array.from({ length: 24 }, (_, i) => i)
+          : [],
     }),
-    ...(parsed.exerciseHour !== undefined && { exerciseHour: parsed.exerciseHour }),
-    ...(parsed.exerciseIndoors !== undefined && { exerciseIndoors: parsed.exerciseIndoors }),
-    ...(parsed.commuteMode !== undefined && { commuteMode: parsed.commuteMode as CommuteMode }),
-    ...(parsed.commuteDaysPerWeek !== undefined && { commuteDaysPerWeek: parsed.commuteDaysPerWeek }),
-    ...(parsed.n95Outdoors !== undefined && { n95Outdoors: parsed.n95Outdoors }),
+    ...(parsed.exerciseHour !== undefined && {
+      exerciseHour: parsed.exerciseHour,
+    }),
+    ...(parsed.exerciseIndoors !== undefined && {
+      exerciseIndoors: parsed.exerciseIndoors,
+    }),
+    ...(parsed.commuteMode !== undefined && {
+      commuteMode: parsed.commuteMode as CommuteMode,
+    }),
+    ...(parsed.commuteDaysPerWeek !== undefined && {
+      commuteDaysPerWeek: parsed.commuteDaysPerWeek,
+    }),
+    ...(parsed.n95Outdoors !== undefined && {
+      n95Outdoors: parsed.n95Outdoors,
+    }),
     ...(parsed.cookVent !== undefined && { cookVent: parsed.cookVent }),
   };
 

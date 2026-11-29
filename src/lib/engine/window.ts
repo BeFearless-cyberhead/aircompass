@@ -57,7 +57,9 @@ export function findAvoidWindow(pm25: number[]): WindowResult | null {
 export function hourlyByClock(hours: HourPoint[], nowIndex: number): number[] {
   const next24 = hours.slice(nowIndex, nowIndex + 24);
   const mean =
-    next24.length > 0 ? next24.reduce((sum, h) => sum + h.pm25, 0) / next24.length : 0;
+    next24.length > 0
+      ? next24.reduce((sum, h) => sum + h.pm25, 0) / next24.length
+      : 0;
   const byHour = Array<number>(24).fill(mean);
   for (const h of next24) {
     const hr = Number(h.t.slice(11, 13));
@@ -67,13 +69,19 @@ export function hourlyByClock(hours: HourPoint[], nowIndex: number): number[] {
 }
 
 /** Clock hours of the best 2-hour window in the next 24 hours, or [] if unavailable. */
-export function bestWindowHours(hours: HourPoint[], nowIndex: number): number[] {
+export function bestWindowHours(
+  hours: HourPoint[],
+  nowIndex: number,
+): number[] {
   const w = findBestWindow(hourlyByClock(hours, nowIndex));
   return w ? [w.start, w.start + 1] : [];
 }
 
 /** Clock hours of the worst 3-hour window in the next 24 hours, or [] if unavailable. */
-export function avoidWindowHours(hours: HourPoint[], nowIndex: number): number[] {
+export function avoidWindowHours(
+  hours: HourPoint[],
+  nowIndex: number,
+): number[] {
   const w = findAvoidWindow(hourlyByClock(hours, nowIndex));
   return w ? [w.start, w.start + 1, w.start + 2] : [];
 }

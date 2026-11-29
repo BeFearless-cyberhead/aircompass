@@ -1,52 +1,29 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { checkRateLimit, recordLlmCall, isLlmAvailable } from "@/lib/security/rateLimit";
+import { recordLlmCall, isLlmAvailable } from "@/lib/security/rateLimit";
 import { ChatRequestSchema } from "@/lib/schemas";
 import { generateChatWithTools, isAvailable } from "@/lib/llm/client";
 import { CHAT_SYSTEM_PROMPT } from "@/lib/llm/prompt";
 import { simulateScenario } from "@/lib/llm/tools";
 import { findChatViolations, unfaithfulNumbers } from "@/lib/llm/guard";
 import { sanitize } from "@/lib/security/sanitize";
+import { parseApiJson } from "@/lib/security/apiGuard";
 import type { Profile } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const rate = checkRateLimit(ip);
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Too many requests" },
-      { status: 429, headers: { "Retry-After": "2" } },
-    );
-  }
+  const req = await parseApiJson(request, ChatRequestSchema);
+  if (!req.ok) return req.response;
 
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
-  }
-
-  let body: unknown;
-  try {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).length > 8192) {
-      return NextResponse.json({ error: "Request too large" }, { status: 413 });
-    }
-    body = JSON.parse(text);
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
-  }
-
-  const parsed = ChatRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Invalid request", details: parsed.error.issues },
-      { status: 400 },
-    );
-  }
-
-  const { message, history, context } = parsed.data;
-  const profile = parsed.data.profile as Profile;
+  const { message, history, context } = req.data;
+  const profile = req.data.profile as Profile;
   const cleanMessage = sanitize(message).slice(0, 500);
 
   if (!isAvailable() || !isLlmAvailable()) {
-    const sim = simulateScenario({ purifier: "hepa" }, profile, context.hours, context.nowIndex);
+    const sim = simulateScenario(
+      { purifier: "hepa" },
+      profile,
+      context.hours,
+      context.nowIndex,
+    );
     return NextResponse.json(
       {
         response:

@@ -5,7 +5,12 @@ import { z } from "zod";
 import type { Profile, AirContext, Plan, PlanResult, Level } from "../types";
 import { PlanOut } from "../schemas";
 import { findViolations, render, languageOk, type Tokens } from "./guard";
-import { generate, isAvailable, type GenerateOptions, type GenerateResult } from "./client";
+import {
+  generate,
+  isAvailable,
+  type GenerateOptions,
+  type GenerateResult,
+} from "./client";
 import { PLAN_SYSTEM_PROMPT, buildPlanPrompt } from "./prompt";
 import { buildTokens, todayLevel } from "./tokens";
 import { selectActions, type RankedAction } from "../engine/select";
@@ -41,7 +46,13 @@ export async function generatePlan(
   const ranked = selectActions(profile, context, baseline, hours, nowIndex);
 
   // Compute exposure
-  const exposureBefore = computeExposure(profile, baseline, hours, nowIndex, BASE);
+  const exposureBefore = computeExposure(
+    profile,
+    baseline,
+    hours,
+    nowIndex,
+    BASE,
+  );
 
   // Find windows
   const pm25s = hours.slice(nowIndex, nowIndex + 24).map((h) => h.pm25);
@@ -50,23 +61,38 @@ export async function generatePlan(
 
   // Build tokens
   const impacts = ranked.map((r) => r.impact);
-  const exposureAfter = ranked.length > 0
-    ? computeExposure(
-        profile,
-        ranked[0].action.edit?.(baseline, { hours, nowIndex }) ?? baseline,
-        hours,
-        nowIndex,
-        BASE,
-      )
-    : exposureBefore;
+  const exposureAfter =
+    ranked.length > 0
+      ? computeExposure(
+          profile,
+          ranked[0].action.edit?.(baseline, { hours, nowIndex }) ?? baseline,
+          hours,
+          nowIndex,
+          BASE,
+        )
+      : exposureBefore;
 
-  const tokens = buildTokens(context, level, bestWindow, avoidWindow, exposureBefore, exposureAfter, impacts);
+  const tokens = buildTokens(
+    context,
+    level,
+    bestWindow,
+    avoidWindow,
+    exposureBefore,
+    exposureAfter,
+    impacts,
+  );
 
   // No key, daily cap reached, or explicit fallback: the product stays fully usable.
   // An injected generator is an eval seam and always runs, even without a key.
   if (options.useLlm === false || (!options.generateFn && !isAvailable())) {
     const plan = buildFallbackPlan(ranked, level, profile.lang);
-    return { plan: renderPlan(withTradeoffMitigations(plan, ranked, profile.lang), tokens), outcome: "fallback" };
+    return {
+      plan: renderPlan(
+        withTradeoffMitigations(plan, ranked, profile.lang),
+        tokens,
+      ),
+      outcome: "fallback",
+    };
   }
 
   // Build facts for the LLM
@@ -77,11 +103,12 @@ export async function generatePlan(
     best_window: bestWindow
       ? { start: bestWindow.start, end: bestWindow.end }
       : null,
-    avoid_window: level <= 1
-      ? null
-      : avoidWindow
-        ? { start: avoidWindow.start, end: avoidWindow.end }
-        : null,
+    avoid_window:
+      level <= 1
+        ? null
+        : avoidWindow
+          ? { start: avoidWindow.start, end: avoidWindow.end }
+          : null,
     candidates: ranked.slice(0, 14).map((r) => ({
       id: r.action.id,
       section: r.action.section,
@@ -94,7 +121,10 @@ export async function generatePlan(
         pct: `{{impact.${r.action.id}.pct}}`,
         ugm3: `{{impact.${r.action.id}.ugm3}}`,
         range: `{{impact.${r.action.id}.range}}`,
-        co2e: r.impact.co2eKgPerYear !== undefined ? `{{co2e.${r.action.id}}}` : undefined,
+        co2e:
+          r.impact.co2eKgPerYear !== undefined
+            ? `{{co2e.${r.action.id}}}`
+            : undefined,
       },
     })),
     members: {
@@ -105,8 +135,12 @@ export async function generatePlan(
     },
     language: profile.lang,
     budget: profile.budget,
-    user_note: profile.notes ? `<user_note>${sanitizeNote(profile.notes)}</user_note>` : undefined,
-    available_tokens: Object.keys(tokens).filter((key) => level > 1 || !key.startsWith("avoid.")),
+    user_note: profile.notes
+      ? `<user_note>${sanitizeNote(profile.notes)}</user_note>`
+      : undefined,
+    available_tokens: Object.keys(tokens).filter(
+      (key) => level > 1 || !key.startsWith("avoid."),
+    ),
   };
 
   // Attempt 1
@@ -122,16 +156,31 @@ export async function generatePlan(
   });
 
   if (result) {
-    const validated = validateAndGuard(result.text, tokens, profile.lang, ranked, level);
+    const validated = validateAndGuard(
+      result.text,
+      tokens,
+      profile.lang,
+      ranked,
+      level,
+    );
     if (validated) {
       return {
-        plan: renderPlan(withTradeoffMitigations(validated, ranked, profile.lang), tokens),
+        plan: renderPlan(
+          withTradeoffMitigations(validated, ranked, profile.lang),
+          tokens,
+        ),
         outcome: "ai",
       };
     }
 
     // Attempt 2: repair
-    const violations = getViolations(result.text, tokens, profile.lang, level, ranked);
+    const violations = getViolations(
+      result.text,
+      tokens,
+      profile.lang,
+      level,
+      ranked,
+    );
     const repairResult = await safeGenerate(generateFn, {
       systemPrompt: PLAN_SYSTEM_PROMPT,
       userPrompt: `${buildPlanPrompt(facts, profile.lang)}\n\nYour previous response had these violations: ${violations.join(", ")}. Fix them. Remember: use {{tokens}} for all numbers, never write digits directly.`,
@@ -142,10 +191,19 @@ export async function generatePlan(
     });
 
     if (repairResult) {
-      const revalidated = validateAndGuard(repairResult.text, tokens, profile.lang, ranked, level);
+      const revalidated = validateAndGuard(
+        repairResult.text,
+        tokens,
+        profile.lang,
+        ranked,
+        level,
+      );
       if (revalidated) {
         return {
-          plan: renderPlan(withTradeoffMitigations(revalidated, ranked, profile.lang), tokens),
+          plan: renderPlan(
+            withTradeoffMitigations(revalidated, ranked, profile.lang),
+            tokens,
+          ),
           outcome: "repaired",
         };
       }
@@ -154,11 +212,20 @@ export async function generatePlan(
 
   // Fallback
   const plan = buildFallbackPlan(ranked, level, profile.lang);
-  return { plan: renderPlan(withTradeoffMitigations(plan, ranked, profile.lang), tokens), outcome: "fallback" };
+  return {
+    plan: renderPlan(
+      withTradeoffMitigations(plan, ranked, profile.lang),
+      tokens,
+    ),
+    outcome: "fallback",
+  };
 }
 
 /** A model failure (timeout, quota, network) is never fatal: the engine plan is the floor. */
-async function safeGenerate(fn: typeof generate, opts: GenerateOptions): Promise<GenerateResult | null> {
+async function safeGenerate(
+  fn: typeof generate,
+  opts: GenerateOptions,
+): Promise<GenerateResult | null> {
   try {
     return await fn(opts);
   } catch {
@@ -198,11 +265,11 @@ function validateAndGuard(
 
     // Every section with a candidate must be represented (I11) so the plan cannot
     // collapse into only routine advice when indoor/swap options exist.
-    const sections = new Set(
-      ranked.map((r) => r.action.section),
-    );
+    const sections = new Set(ranked.map((r) => r.action.section));
     const cardSections = new Set(
-      plan.cards.map((c) => ranked.find((r) => r.action.id === c.actionId)?.action.section),
+      plan.cards.map(
+        (c) => ranked.find((r) => r.action.id === c.actionId)?.action.section,
+      ),
     );
     for (const section of sections) {
       if (!cardSections.has(section)) return null;
@@ -232,7 +299,8 @@ function validateAndGuard(
   }
 }
 
-const ALARM_COPY = /stay indoors|hazardous|emergency|danger(?:ous)?\b|avoid (?:going outside|outdoor|all outdoor|exercise outdoors|travel|the outdoors)|बाहर (?:जाने|निकलने) से बचें|घर के अंदर रहें|खतरनाक/i;
+const ALARM_COPY =
+  /stay indoors|hazardous|emergency|danger(?:ous)?\b|avoid (?:going outside|outdoor|all outdoor|exercise outdoors|travel|the outdoors)|बाहर (?:जाने|निकलने) से बचें|घर के अंदर रहें|खतरनाक/i;
 
 /** Get violation labels for repair prompt */
 function getViolations(
@@ -260,10 +328,13 @@ function getViolations(
     if (new Set(ids).size !== ids.length) violations.push("duplicate actionId");
     const sections = new Set(ranked.map((r) => r.action.section));
     const cardSections = new Set(
-      plan.cards.map((c) => ranked.find((r) => r.action.id === c.actionId)?.action.section),
+      plan.cards.map(
+        (c) => ranked.find((r) => r.action.id === c.actionId)?.action.section,
+      ),
     );
     for (const section of sections) {
-      if (!cardSections.has(section)) violations.push(`missing section: ${section}`);
+      if (!cardSections.has(section))
+        violations.push(`missing section: ${section}`);
     }
 
     const allText = [
@@ -276,7 +347,8 @@ function getViolations(
 
     violations.push(...findViolations(allText, tokens));
     if (!languageOk(allText, lang)) violations.push("wrong language");
-    if (level <= 1 && ALARM_COPY.test(allText)) violations.push("alarm copy on a clean day");
+    if (level <= 1 && ALARM_COPY.test(allText))
+      violations.push("alarm copy on a clean day");
   } catch {
     violations.push("invalid JSON");
   }
