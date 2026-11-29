@@ -27,6 +27,7 @@ const LEVEL_BADGE_CLASSES: Record<Level, string> = {
   5: "bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-950 dark:text-purple-200 dark:border-purple-800",
 };
 
+/** Today page: current air, windows, family notes, and sample CTA. */
 export function TodayView() {
   const {
     profile,

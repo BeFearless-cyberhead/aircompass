@@ -5,6 +5,7 @@
  */
 import type { Profile, Scenario } from "../types";
 
+/** Activities the schedule engine can place in an hour. */
 export type Activity =
   | "sleep"
   | "home"
@@ -13,6 +14,7 @@ export type Activity =
   | "indoor_exercise"
   | "work";
 
+/** A fraction of an hour spent in one activity and micro-environment. */
 export interface SubSlot {
   activity: Activity;
   fraction: number; // fraction of the hour (0..1)
@@ -20,6 +22,7 @@ export interface SubSlot {
   concentrationSource: "indoor" | "outdoor" | "car" | "metro" | "openTransport";
 }
 
+/** All sub-slots belonging to one hour of the day. */
 export interface HourSchedule {
   hour: number;
   slots: SubSlot[];

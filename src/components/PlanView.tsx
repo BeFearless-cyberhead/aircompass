@@ -10,6 +10,7 @@ import { MYTHS } from "@/lib/engine/myths";
 
 type Tab = "routine" | "indoor" | "swap";
 
+/** Routine, indoor, and swap plan with provenance and calculations. */
 export function PlanView() {
   const { profile, context, planResult, loading, loadSampleFamily, t } =
     useAirCompass();

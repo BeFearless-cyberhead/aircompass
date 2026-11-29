@@ -19,6 +19,7 @@ const PM10: readonly Row[] = [
   [431, 510, 401, 500], // 510 is a convention as above
 ];
 
+/** CPCB NAQI category bands. */
 export type NaqiCategory =
   "Good" | "Satisfactory" | "Moderate" | "Poor" | "Very Poor" | "Severe";
 
@@ -32,9 +33,13 @@ function subIndex(table: readonly Row[], c: number): number {
   return 500;
 }
 
+/** PM2.5 sub-index of the CPCB National AQI. */
 export const naqiPm25 = (c: number) => subIndex(PM25, c);
+
+/** PM10 sub-index of the CPCB National AQI. */
 export const naqiPm10 = (c: number) => subIndex(PM10, c);
 
+/** Map a numeric NAQI index to its CPCB category label. */
 export function naqiCategory(index: number): NaqiCategory {
   if (index <= 50) return "Good";
   if (index <= 100) return "Satisfactory";

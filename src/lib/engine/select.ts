@@ -15,6 +15,7 @@ import { computeImpact } from "./impact";
 import { levelOfPm25 } from "./bands";
 import type { Group } from "../types";
 
+/** A catalog action with its computed impact and ranking score. */
 export interface RankedAction {
   action: ActionDef;
   impact: Impact;

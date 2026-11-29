@@ -6,7 +6,10 @@ import hiWords from "../../../data/number-words.hi.json";
  * Layered on top of schema validation, id allow-lists and (for chat) numeric faithfulness.
  * Known gaps are listed in docs/METHODOLOGY.md (letter-spaced numbers, non-EN/HI languages, Hindi words not in the list).
  */
+/** Marker that must never appear in model output (prompt-leak canary). */
 export const PROMPT_CANARY = "CANARY-7f3a91";
+
+/** Map of token name to its code-rendered value with units. */
 export type Tokens = Record<string, string>;
 
 const TOKEN = /\{\{([a-z0-9_.]+)\}\}/gi;

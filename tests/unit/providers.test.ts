@@ -5,7 +5,12 @@ import { geocode } from "@/lib/providers/geocode";
 const AIR = {
   utc_offset_seconds: 0,
   hourly: {
-    time: ["2026-11-25T10:00", "2026-11-25T11:00", "2026-11-25T12:00", "2026-11-25T13:00"],
+    time: [
+      "2026-11-25T10:00",
+      "2026-11-25T11:00",
+      "2026-11-25T12:00",
+      "2026-11-25T13:00",
+    ],
     pm2_5: [80, null, 120, 130],
     pm10: [100, 110, 150, 160],
     us_aqi: [160, null, 200, 210],
@@ -22,7 +27,10 @@ const WEATHER = {
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 afterEach(() => {
@@ -34,7 +42,12 @@ describe("Open-Meteo provider", () => {
   it("drops null hours, computes a missing provider AQI, and aligns nowIndex with the local clock", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-25T12:30:00Z"));
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => jsonResponse(url.includes("air-quality") ? AIR : WEATHER)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        jsonResponse(url.includes("air-quality") ? AIR : WEATHER),
+      ),
+    );
 
     const ctx = await fetchAirContext(28.47, 77.5);
     expect(ctx.hours.map((h) => h.pm25)).toEqual([80, 120, 130]); // the null hour is skipped, not zero-filled
@@ -54,7 +67,9 @@ describe("Open-Meteo provider", () => {
       vi.fn(async (url: string) => {
         if (!url.includes("air-quality")) return jsonResponse(WEATHER);
         airCalls++;
-        return airCalls === 1 ? jsonResponse({ error: "rate limited" }, 429) : jsonResponse(AIR);
+        return airCalls === 1
+          ? jsonResponse({ error: "rate limited" }, 429)
+          : jsonResponse(AIR);
       }),
     );
 
@@ -85,14 +100,32 @@ describe("geocoding provider", () => {
       "fetch",
       vi.fn(async () =>
         jsonResponse({
-          results: [{ id: 1, name: "Noida", latitude: 28.5, longitude: 77.5, country_code: "IN", admin1: "Uttar Pradesh" }],
+          results: [
+            {
+              id: 1,
+              name: "Noida",
+              latitude: 28.5,
+              longitude: 77.5,
+              country_code: "IN",
+              admin1: "Uttar Pradesh",
+            },
+          ],
         }),
       ),
     );
     const [place] = await geocode("Noida");
-    expect(place).toEqual({ name: "Noida", lat: 28.5, lon: 77.5, country: "IN", region: "Uttar Pradesh" });
+    expect(place).toEqual({
+      name: "Noida",
+      lat: 28.5,
+      lon: 77.5,
+      country: "IN",
+      region: "Uttar Pradesh",
+    });
 
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ error: "down" }, 500)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ error: "down" }, 500)),
+    );
     expect(await geocode("Noida")).toEqual([]);
   });
 });

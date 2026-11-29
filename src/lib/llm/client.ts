@@ -32,6 +32,7 @@ function getClient(): GoogleGenAI | null {
   return client;
 }
 
+/** Options for one structured Gemini generation call. */
 export interface GenerateOptions {
   systemPrompt: string;
   userPrompt: string;
@@ -41,6 +42,7 @@ export interface GenerateOptions {
   timeoutMs?: number;
 }
 
+/** Text plus optional token usage returned by a generation call. */
 export interface GenerateResult {
   text: string;
   tokensIn?: number;
@@ -137,6 +139,7 @@ const SIMULATE_SCENARIO_DECL: FunctionDeclaration = {
   },
 };
 
+/** Final chat text plus whether the simulate_scenario tool ran. */
 export interface ChatTurnResult {
   text: string;
   toolUsed: boolean;
@@ -144,17 +147,23 @@ export interface ChatTurnResult {
   tokensOut?: number;
 }
 
+/** Numbers returned by the simulate_scenario tool. */
+export interface SimulationNumbers {
+  before: number;
+  after: number;
+  delta: number;
+  pct: number;
+  assumptions: string[];
+}
+
+/** Executes simulate_scenario with model-supplied arguments. */
+export type RunTool = (args: Record<string, unknown>) => SimulationNumbers;
+
 /** Chat with up to 2 rounds of simulate_scenario function calling. */
 export async function generateChatWithTools(
   systemPrompt: string,
   userPrompt: string,
-  runTool: (args: Record<string, unknown>) => {
-    before: number;
-    after: number;
-    delta: number;
-    pct: number;
-    assumptions: string[];
-  },
+  runTool: RunTool,
   maxOutputTokens = 800,
 ): Promise<ChatTurnResult | null> {
   const ai = getClient();
@@ -228,3 +237,17 @@ export async function generateChatWithTools(
 export function isAvailable(): boolean {
   return !!apiKey;
 }
+
+/** LLM port used by the plan/chat routes, so tests can inject a fake. */
+export interface LlmClient {
+  generate: typeof generate;
+  generateChatWithTools: typeof generateChatWithTools;
+  isAvailable: typeof isAvailable;
+}
+
+/** Production adapter over the Gemini SDK. */
+export const geminiClient: LlmClient = {
+  generate,
+  generateChatWithTools,
+  isAvailable,
+};

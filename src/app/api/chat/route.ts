@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { recordLlmCall, isLlmAvailable } from "@/lib/security/rateLimit";
 import { ChatRequestSchema } from "@/lib/schemas";
-import { generateChatWithTools, isAvailable } from "@/lib/llm/client";
+import { geminiClient } from "@/lib/llm/client";
 import { CHAT_SYSTEM_PROMPT } from "@/lib/llm/prompt";
 import { simulateScenario } from "@/lib/llm/tools";
 import { findChatViolations, unfaithfulNumbers } from "@/lib/llm/guard";
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   const profile = req.data.profile as Profile;
   const cleanMessage = sanitize(message).slice(0, 500);
 
-  if (!isAvailable() || !isLlmAvailable()) {
+  if (!geminiClient.isAvailable() || !isLlmAvailable()) {
     const sim = simulateScenario(
       { purifier: "hepa" },
       profile,
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
 
   const userPrompt = `${facts}\n${historyText ? `\nRecent conversation:\n${historyText}\n` : ""}\n<user_question>${cleanMessage}</user_question>`;
 
-  const result = await generateChatWithTools(
+  const result = await geminiClient.generateChatWithTools(
     CHAT_SYSTEM_PROMPT,
     userPrompt,
     (args) => simulateScenario(args, profile, context.hours, context.nowIndex),

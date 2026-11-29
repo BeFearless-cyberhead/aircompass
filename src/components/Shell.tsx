@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAirCompass } from "./AirCompassProvider";
 
+/** App shell: header, navigation, language switch, and skip link. */
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);

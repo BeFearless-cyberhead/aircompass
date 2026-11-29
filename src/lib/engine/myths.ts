@@ -2,6 +2,7 @@
  * Myth cards (§5.8): common misconceptions about air quality.
  * Each cites a source in METHODOLOGY.
  */
+/** One common air-quality misconception with a sourced correction. */
 export interface Myth {
   id: string;
   i18nKey: string;
@@ -10,6 +11,7 @@ export interface Myth {
   source: string;
 }
 
+/** Curated myth cards shown on the About page. */
 export const MYTHS: Myth[] = [
   {
     id: "cloth_mask_vs_n95",

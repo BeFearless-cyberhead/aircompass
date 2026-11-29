@@ -3,7 +3,7 @@
 ## System Prompts
 
 1. **`PLAN_SYSTEM_PROMPT` (`src/lib/llm/prompt.ts`)**:
-   - **Goal:** Select 5–8 actions from 14 engine-ranked candidates, order them by household priority, explain *why* for the specific family, flag trade-offs honestly, and write member-specific notes in English or Hindi.
+   - **Goal:** Select 5–8 actions from 14 engine-ranked candidates, order them by household priority, explain _why_ for the specific family, flag trade-offs honestly, and write member-specific notes in English or Hindi.
    - **Constraints:** Embeds `CANARY-7f3a91` for leak detection. Forbids emitting raw digits or number words — every figure must be referenced via `{{token}}` keys that render with units. Forbids medical advice/diagnosis.
    - **Eval:** Tested offline across 12 personas in `evals/personas.json` (`npm run eval`).
 

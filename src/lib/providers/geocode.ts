@@ -19,6 +19,7 @@ const GeoResponseSchema = z.object({
   results: z.array(ResultSchema).optional(),
 });
 
+/** A place returned by the geocoder. */
 export interface GeoResult {
   name: string;
   lat: number;
@@ -27,6 +28,7 @@ export interface GeoResult {
   region?: string;
 }
 
+/** Search for up to five places; returns an empty list on any failure. */
 export async function geocode(query: string): Promise<GeoResult[]> {
   if (!query || query.length > 80) return [];
   const url = `${GEO_BASE}?name=${encodeURIComponent(query)}&count=5&language=en&format=json`;

@@ -6,10 +6,10 @@ import type { Profile, AirContext, Plan, PlanResult, Level } from "../types";
 import { PlanOut } from "../schemas";
 import { findViolations, render, languageOk, type Tokens } from "./guard";
 import {
-  generate,
-  isAvailable,
+  geminiClient,
   type GenerateOptions,
   type GenerateResult,
+  type LlmClient,
 } from "./client";
 import { PLAN_SYSTEM_PROMPT, buildPlanPrompt } from "./prompt";
 import { buildTokens, todayLevel } from "./tokens";
@@ -24,7 +24,7 @@ import { withTradeoffMitigations } from "../engine/mitigations";
 interface GeneratePlanOptions {
   useLlm?: boolean;
   /** Test/eval seam: replay a recorded model response instead of calling Gemini. */
-  generateFn?: typeof generate;
+  generateFn?: LlmClient["generate"];
 }
 
 /**
@@ -36,7 +36,7 @@ export async function generatePlan(
   context: AirContext,
   options: GeneratePlanOptions = {},
 ): Promise<PlanResult> {
-  const generateFn = options.generateFn ?? generate;
+  const generateFn = options.generateFn ?? geminiClient.generate;
   const level: Level = todayLevel(context);
   const baseline = buildBaselineScenario(profile);
   const hours = context.hours;
@@ -84,7 +84,10 @@ export async function generatePlan(
 
   // No key, daily cap reached, or explicit fallback: the product stays fully usable.
   // An injected generator is an eval seam and always runs, even without a key.
-  if (options.useLlm === false || (!options.generateFn && !isAvailable())) {
+  if (
+    options.useLlm === false ||
+    (!options.generateFn && !geminiClient.isAvailable())
+  ) {
     const plan = buildFallbackPlan(ranked, level, profile.lang);
     return {
       plan: renderPlan(
@@ -223,7 +226,7 @@ export async function generatePlan(
 
 /** A model failure (timeout, quota, network) is never fatal: the engine plan is the floor. */
 async function safeGenerate(
-  fn: typeof generate,
+  fn: LlmClient["generate"],
   opts: GenerateOptions,
 ): Promise<GenerateResult | null> {
   try {

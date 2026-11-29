@@ -9,7 +9,10 @@ import type { NextConfig } from "next";
 const staticSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
+  {
+    key: "Permissions-Policy",
+    value: "geolocation=(self), camera=(), microphone=()",
+  },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 

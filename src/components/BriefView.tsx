@@ -11,6 +11,7 @@ interface ChatMessage {
   toolUsed?: boolean;
 }
 
+/** Printable, shareable community brief. */
 export function BriefView() {
   const { profile, context, planResult, t } = useAirCompass();
   const activeProfile = profile ?? SAMPLE_FAMILY_PROFILE;

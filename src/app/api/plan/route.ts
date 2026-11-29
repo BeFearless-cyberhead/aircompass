@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { generatePlan } from "@/lib/llm/gemini";
 import { recordLlmCall, isLlmAvailable } from "@/lib/security/rateLimit";
 import { PlanRequestSchema } from "@/lib/schemas";
-import { isAvailable } from "@/lib/llm/client";
+import { geminiClient } from "@/lib/llm/client";
 import { sanitize } from "@/lib/security/sanitize";
 import { parseApiJson } from "@/lib/security/apiGuard";
 
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
 
   // The daily model-call cap is a cost ceiling, never a correctness gate:
   // when it is reached the deterministic engine plan is returned with a badge.
-  const useLlm = isLlmAvailable() && isAvailable();
+  const useLlm = isLlmAvailable() && geminiClient.isAvailable();
   if (useLlm) recordLlmCall();
 
   try {

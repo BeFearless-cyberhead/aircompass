@@ -27,6 +27,7 @@ interface DemoFixture {
 
 const DEMO = fixture as DemoFixture;
 
+/** Build an air context from the recorded severe-winter fixture. */
 export function getDemoContext(nowIndex = DEMO.nowIndex): AirContext {
   const index = Math.min(Math.max(0, nowIndex), DEMO.hours.length - 1);
   return {

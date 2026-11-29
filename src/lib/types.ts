@@ -1,12 +1,16 @@
 /** Core types for AirCompass. Frozen: change only by agreement (see plan.md §4). */
 
 export type Lang = "en" | "hi";
+/** Household group used to target advice. */
 export type Group =
   "child" | "senior" | "respiratory" | "cardiac" | "pregnant" | "adult";
+/** Supported commute modes. */
 export type CommuteMode =
   "walk" | "cycle" | "two_wheeler" | "auto" | "bus" | "metro" | "car" | "wfh";
+/** Air-quality severity, 0 (good) through 5 (hazardous). */
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 
+/** Everything the engine needs about a household. */
 export interface Profile {
   lang: Lang;
   place: { name: string; lat: number; lon: number; country: string };
@@ -30,6 +34,7 @@ export interface Profile {
   notes?: string;
 }
 
+/** One hour of air quality and optional weather. */
 export interface HourPoint {
   t: string;
   pm25: number;
@@ -40,6 +45,7 @@ export interface HourPoint {
   windKmh?: number;
 }
 
+/** Validated air-quality context for a place and time. */
 export interface AirContext {
   place: Profile["place"];
   source: "live" | "demo";
@@ -51,6 +57,7 @@ export interface AirContext {
   nowIndex: number;
 }
 
+/** A household routine that the engine can evaluate. */
 export interface Scenario {
   windowsOpenHours: number[];
   envelope: "sealed" | "normal" | "leaky";
@@ -65,6 +72,7 @@ export interface Scenario {
   cookVent: boolean;
 }
 
+/** Quantified effect of one action, with uncertainty. */
 export interface Impact {
   actionId: string;
   kind: "quantified" | "guidance";
@@ -87,6 +95,7 @@ export interface PlanCard {
   steps: string[];
 }
 
+/** User-facing plan text after token rendering. */
 export interface Plan {
   headline: string;
   summary: string;
@@ -95,8 +104,10 @@ export interface Plan {
   tradeoffs: string[];
 }
 
+/** Whether the plan came from the model, a repair, or the engine. */
 export type PlanOutcome = "ai" | "repaired" | "fallback";
 
+/** Plan plus its provenance badge. */
 export interface PlanResult {
   plan: Plan;
   outcome: PlanOutcome;

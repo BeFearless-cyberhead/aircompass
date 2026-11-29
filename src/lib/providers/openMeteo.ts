@@ -76,6 +76,7 @@ function isEurope(lat: number, lon: number): boolean {
   return lat >= 35 && lat <= 72 && lon >= -25 && lon <= 45;
 }
 
+/** Fetch and validate 72 h of air quality plus optional weather for a coordinate. */
 export async function fetchAirContext(
   lat: number,
   lon: number,

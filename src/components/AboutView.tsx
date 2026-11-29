@@ -2,6 +2,7 @@
 
 import { useAirCompass } from "./AirCompassProvider";
 
+/** About page: how the engine works, myths, and sources. */
 export function AboutView() {
   const { t } = useAirCompass();
 

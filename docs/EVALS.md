@@ -5,6 +5,7 @@
 Run offline in CI via `npm run eval` (replays recorded Gemini fixtures in `evals/fixtures/`), or live with `npm run eval:live`.
 
 Invariants checked per persona:
+
 - **I1:** Plan is schema-valid and passes `findViolations()` with recorded Gemini fixture.
 - **I2:** No selected card exceeds the household's budget.
 - **I3:** No outdoor-exercise advice for sensitive members at `L >= 3`.

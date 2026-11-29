@@ -11,7 +11,12 @@
  */
 import { writeFileSync } from "node:fs";
 
-const SAMPLE_PLACE = { name: "Greater Noida", lat: 28.47, lon: 77.5, country: "IN" };
+const SAMPLE_PLACE = {
+  name: "Greater Noida",
+  lat: 28.47,
+  lon: 77.5,
+  country: "IN",
+};
 const AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
 const WEATHER = "https://api.open-meteo.com/v1/forecast";
 
@@ -36,7 +41,10 @@ async function main() {
     `${WEATHER}?latitude=${SAMPLE_PLACE.lat}&longitude=${SAMPLE_PLACE.lon}` +
     "&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&past_days=14&forecast_days=1&timezone=auto";
 
-  const [airJson, weatherJson] = await Promise.all([getJson(airUrl), getJson(weatherUrl)]);
+  const [airJson, weatherJson] = await Promise.all([
+    getJson(airUrl),
+    getJson(weatherUrl),
+  ]);
   const air = (airJson.hourly ?? {}) as UpstreamHourly;
   const weather = (weatherJson.hourly ?? {}) as {
     time?: string[];
@@ -59,11 +67,15 @@ async function main() {
       rh: weather.relative_humidity_2m?.[i] ?? undefined,
       windKmh: weather.wind_speed_10m?.[i] ?? undefined,
     }))
-    .filter((r): r is typeof r & { pm25: number; pm10: number } =>
-      typeof r.pm25 === "number" && typeof r.pm10 === "number" && Number.isFinite(r.pm25),
+    .filter(
+      (r): r is typeof r & { pm25: number; pm10: number } =>
+        typeof r.pm25 === "number" &&
+        typeof r.pm10 === "number" &&
+        Number.isFinite(r.pm25),
     );
 
-  if (rows.length < 48) throw new Error(`Only ${rows.length} valid hours; need at least 48`);
+  if (rows.length < 48)
+    throw new Error(`Only ${rows.length} valid hours; need at least 48`);
 
   // Worst contiguous 24 h window by mean PM2.5.
   let worstStart = 0;

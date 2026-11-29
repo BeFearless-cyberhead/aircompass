@@ -13,8 +13,20 @@ const LANG_KEY = "aircompass_lang_v1";
 const SAMPLE = {
   lang: "en",
   place: { name: "Greater Noida", lat: 28.47, lon: 77.5, country: "IN" },
-  household: { adults: 2, children: 1, seniors: 1, conditions: ["respiratory"] },
-  home: { type: "apartment", windows: "normal", ac: true, purifier: "none", cooking: "lpg", roomAreaM2: 15 },
+  household: {
+    adults: 2,
+    children: 1,
+    seniors: 1,
+    conditions: ["respiratory"],
+  },
+  home: {
+    type: "apartment",
+    windows: "normal",
+    ac: true,
+    purifier: "none",
+    cooking: "lpg",
+    roomAreaM2: 15,
+  },
   commute: { mode: "car", km: 12, daysPerWeek: 5 },
   habits: { morningOutdoorExercise: true, schoolRun: true },
   budget: "low",
@@ -27,24 +39,39 @@ async function seedProfile(page: Page): Promise<void> {
       localStorage.setItem(demoKey, "true");
       localStorage.setItem(langKey, profile.lang);
     },
-    { profileKey: PROFILE_KEY, demoKey: DEMO_KEY, langKey: LANG_KEY, profile: SAMPLE },
+    {
+      profileKey: PROFILE_KEY,
+      demoKey: DEMO_KEY,
+      langKey: LANG_KEY,
+      profile: SAMPLE,
+    },
   );
 }
 
 async function waitForPlan(page: Page): Promise<void> {
-  await expect(page.getByTestId("plan-outcome")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("plan-card").first()).toBeVisible();
+  await expect(page.getByTestId("plan-outcome")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByTestId("plan-card").first()).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
-test("sample family loads, plan tabs disclose calculations, and reload keeps the profile", async ({ page }) => {
+test("sample family loads, plan tabs disclose calculations, and reload keeps the profile", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByTestId("sample-family-btn").click();
-  await expect(page.getByRole("heading", { name: /Today — Greater Noida/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Today — Greater Noida/ }),
+  ).toBeVisible();
   await expect(page.getByTestId("sample-family-btn")).toHaveCount(0);
 
   await page.goto("/plan");
   await waitForPlan(page);
-  await expect(page.getByTestId("plan-outcome")).toHaveText("Engine plan (AI unavailable)");
+  await expect(page.getByTestId("plan-outcome")).toHaveText(
+    "Engine plan (AI unavailable)",
+  );
 
   const indoor = page.getByRole("tab", { name: "Indoors" });
   await indoor.click();
@@ -52,13 +79,17 @@ test("sample family loads, plan tabs disclose calculations, and reload keeps the
   await expect(page.getByTestId("plan-card").first()).toBeVisible();
 
   await page.getByText("How we calculated").first().click();
-  await expect(page.getByText(/Method|Assumptions|Confidence/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Method|Assumptions|Confidence/).first(),
+  ).toBeVisible();
 
   await page.reload();
   await waitForPlan(page);
 });
 
-test("setup saves a new household and routes to a usable plan", async ({ page }) => {
+test("setup saves a new household and routes to a usable plan", async ({
+  page,
+}) => {
   await page.goto("/setup");
   await page.getByLabel("Adults").fill("1");
   await page.getByLabel("Children").fill("0");
@@ -72,7 +103,9 @@ test("setup saves a new household and routes to a usable plan", async ({ page })
 
   await expect(page).toHaveURL(/\/plan$/);
   await waitForPlan(page);
-  await expect(page.getByTestId("plan-outcome")).toHaveText("Engine plan (AI unavailable)");
+  await expect(page.getByTestId("plan-outcome")).toHaveText(
+    "Engine plan (AI unavailable)",
+  );
 });
 
 test("impact what-if changes the hero using the engine", async ({ page }) => {
@@ -91,18 +124,26 @@ test("impact what-if changes the hero using the engine", async ({ page }) => {
 test("brief has a printable community brief", async ({ page }) => {
   await seedProfile(page);
   await page.goto("/brief");
-  await expect(page.getByRole("heading", { name: "Community Brief — Greater Noida" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Community Brief — Greater Noida" }),
+  ).toBeVisible();
 
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("header")).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Community Brief — Greater Noida" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Community Brief — Greater Noida" }),
+  ).toBeVisible();
 });
 
-test("language toggle switches to Hindi and persists across reload", async ({ page }) => {
+test("language toggle switches to Hindi and persists across reload", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByTestId("lang-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
-  await expect(page.getByTestId("sample-family-btn")).toContainText("सैंपल परिवार");
+  await expect(page.getByTestId("sample-family-btn")).toContainText(
+    "सैंपल परिवार",
+  );
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
@@ -123,19 +164,25 @@ for (const route of ROUTES) {
     { lang: "en", scheme: "light" as const },
     { lang: "hi", scheme: "dark" as const },
   ]) {
-    test(`axe: ${route.path} (${combo.lang}, ${combo.scheme})`, async ({ page }) => {
+    test(`axe: ${route.path} (${combo.lang}, ${combo.scheme})`, async ({
+      page,
+    }) => {
       await seedProfile(page);
       await page.emulateMedia({ colorScheme: combo.scheme });
       await page.goto(route.path);
       if (route.path === "/plan") {
         await waitForPlan(page);
       } else {
-        await expect(page.getByRole("heading", { name: route.heading }).first()).toBeVisible({ timeout: 20_000 });
+        await expect(
+          page.getByRole("heading", { name: route.heading }).first(),
+        ).toBeVisible({ timeout: 20_000 });
       }
 
       if (combo.lang === "hi") {
         const planRequest = page.waitForResponse(
-          (res) => res.url().includes("/api/plan") && res.request().method() === "POST",
+          (res) =>
+            res.url().includes("/api/plan") &&
+            res.request().method() === "POST",
           { timeout: 20_000 },
         );
         await page.getByTestId("lang-toggle").click();

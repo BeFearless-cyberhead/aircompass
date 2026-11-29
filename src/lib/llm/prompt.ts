@@ -3,6 +3,7 @@
  */
 import { PROMPT_CANARY } from "./guard";
 
+/** System prompt for the structured plan call. */
 export const PLAN_SYSTEM_PROMPT = `You are AirCompass, an air quality assistant. ${PROMPT_CANARY}
 
 You receive a JSON object with:
@@ -30,6 +31,7 @@ Rules:
 
 Output MUST be valid JSON matching the provided schema.`;
 
+/** System prompt for grounded chat with the simulate_scenario tool. */
 export const CHAT_SYSTEM_PROMPT = `You are AirCompass, an air quality assistant. ${PROMPT_CANARY}
 
 You answer questions about air quality and the user's plan. You have one tool: simulate_scenario, which runs the air quality engine with modified parameters and returns before/after exposure.

@@ -7,6 +7,7 @@
  */
 import type { Profile, Scenario } from "../types";
 
+/** Build the household's current routine before any recommended change. */
 export function buildBaselineScenario(profile: Profile): Scenario {
   // Normal homes open windows 07–09 and 17–19; leaky homes always; sealed never.
   let windowsOpenHours: number[] = [];

@@ -1,6 +1,7 @@
 /** Zod schemas for API validation. Strict on every route: no extra fields. */
 import { z } from "zod";
 
+/** Canonical action ids the model may choose. */
 export const ACTION_IDS = [
   "shift_exercise_to_best_window",
   "exercise_indoors_when_poor",
@@ -30,8 +31,10 @@ export const ACTION_IDS = [
   "share_community_brief",
 ] as const;
 
+/** Union of allowed action ids. */
 export type ActionId = (typeof ACTION_IDS)[number];
 
+/** Household groups used for targeting and member notes. */
 export const GROUPS = [
   "child",
   "senior",
@@ -44,6 +47,7 @@ export const GROUPS = [
 const ActionIdEnum = z.enum(ACTION_IDS);
 const GroupEnum = z.enum(GROUPS);
 
+/** Strict schema for the model's plan JSON. */
 export const PlanOut = z
   .object({
     headline: z.string().max(120),
@@ -67,6 +71,7 @@ export const PlanOut = z
   })
   .strict();
 
+/** Strict schema for a household profile. */
 export const ProfileSchema = z
   .object({
     lang: z.enum(["en", "hi"]),
@@ -113,6 +118,7 @@ export const ProfileSchema = z
   })
   .strict();
 
+/** Strict schema for one hourly air-quality point. */
 export const HourPointSchema = z
   .object({
     t: z.string().min(10).max(32),
@@ -125,6 +131,7 @@ export const HourPointSchema = z
   })
   .strict();
 
+/** Strict schema for the air context sent to the API. */
 export const AirContextSchema = z
   .object({
     place: z.object({
@@ -150,6 +157,7 @@ export const AirContextSchema = z
     message: "nowIndex must point inside hours",
   });
 
+/** Request body for /api/context. */
 export const ContextRequestSchema = z
   .object({
     lat: z.number().min(-90).max(90),
@@ -158,6 +166,7 @@ export const ContextRequestSchema = z
   })
   .strict();
 
+/** Request body for /api/plan. */
 export const PlanRequestSchema = z
   .object({
     profile: ProfileSchema,
@@ -165,6 +174,7 @@ export const PlanRequestSchema = z
   })
   .strict();
 
+/** Request body for /api/chat. */
 export const ChatRequestSchema = z
   .object({
     message: z.string().min(1).max(500),
@@ -179,6 +189,7 @@ export const ChatRequestSchema = z
   })
   .strict();
 
+/** Allowed what-if changes for the chat tool. */
 export const ScenarioChangeSchema = z
   .object({
     windowsOpenHours: z.array(z.number().int().min(0).max(23)).optional(),

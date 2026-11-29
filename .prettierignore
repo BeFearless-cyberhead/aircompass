@@ -1,0 +1,24 @@
+# Generated, vendored, or intentionally machine-readable data.
+node_modules
+.next
+out
+build
+coverage
+reports
+test-results
+playwright-report
+.stryker-tmp
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Spec, generated reports, and recorded data are not application source.
+plan.md
+data
+evals/fixtures
+evals/personas.json
+evals/REPORT.md
+tests/fixtures
+tests/security/guard.corpus.json
+docs/photos
+docs/EFFICIENCY.md

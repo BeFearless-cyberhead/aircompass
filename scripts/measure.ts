@@ -28,8 +28,20 @@ const ROOT = process.cwd();
 const SAMPLE_PROFILE: Profile = {
   lang: "en",
   place: { name: "Greater Noida", lat: 28.47, lon: 77.5, country: "IN" },
-  household: { adults: 2, children: 1, seniors: 1, conditions: ["respiratory"] },
-  home: { type: "apartment", windows: "normal", ac: true, purifier: "none", cooking: "lpg", roomAreaM2: 15 },
+  household: {
+    adults: 2,
+    children: 1,
+    seniors: 1,
+    conditions: ["respiratory"],
+  },
+  home: {
+    type: "apartment",
+    windows: "normal",
+    ac: true,
+    purifier: "none",
+    cooking: "lpg",
+    roomAreaM2: 15,
+  },
   commute: { mode: "car", km: 12, daysPerWeek: 5 },
   habits: { morningOutdoorExercise: true, schoolRun: true },
   budget: "low",
@@ -37,7 +49,9 @@ const SAMPLE_PROFILE: Profile = {
 
 function percentile(values: number[], p: number): number {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+  return sorted[
+    Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))
+  ];
 }
 
 function ms(values: number[]): string {
@@ -50,8 +64,20 @@ function engineBench(): string {
   const runs: number[] = [];
   for (let i = 0; i < 200; i++) {
     const start = performance.now();
-    const ranked = selectActions(SAMPLE_PROFILE, context, baseline, context.hours, context.nowIndex);
-    computeExposure(SAMPLE_PROFILE, baseline, context.hours, context.nowIndex, BASE);
+    const ranked = selectActions(
+      SAMPLE_PROFILE,
+      context,
+      baseline,
+      context.hours,
+      context.nowIndex,
+    );
+    computeExposure(
+      SAMPLE_PROFILE,
+      baseline,
+      context.hours,
+      context.nowIndex,
+      BASE,
+    );
     if (ranked.length === 0) throw new Error("engine returned no actions");
     runs.push(performance.now() - start);
   }
@@ -60,8 +86,11 @@ function engineBench(): string {
 
 function fixtureResponse(): string {
   const file = join(ROOT, "evals", "fixtures", "p01-noida-family.json");
-  if (!existsSync(file)) throw new Error("Missing eval fixture; run npm run eval:live first");
-  const fixture = JSON.parse(readFileSync(file, "utf8")) as { responses: (string | null)[] };
+  if (!existsSync(file))
+    throw new Error("Missing eval fixture; run npm run eval:live first");
+  const fixture = JSON.parse(readFileSync(file, "utf8")) as {
+    responses: (string | null)[];
+  };
   const raw = fixture.responses.find((r) => typeof r === "string");
   if (!raw) throw new Error("No recorded response in p01 fixture");
   return raw;
@@ -76,7 +105,8 @@ async function mockedPlanBench(): Promise<string> {
     const result = await generatePlan(SAMPLE_PROFILE, context, {
       generateFn: async () => ({ text: raw, tokensIn: 0, tokensOut: 0 }),
     });
-    if (!result.plan.cards.length) throw new Error("mocked plan returned no cards");
+    if (!result.plan.cards.length)
+      throw new Error("mocked plan returned no cards");
     runs.push(performance.now() - start);
   }
   return ms(runs);
@@ -112,16 +142,24 @@ interface ClientManifest {
 }
 
 function routeManifest(route: string): string {
-  const name = route === "/" ? "page_client-reference-manifest.js" : `${route.slice(1)}/page_client-reference-manifest.js`;
+  const name =
+    route === "/"
+      ? "page_client-reference-manifest.js"
+      : `${route.slice(1)}/page_client-reference-manifest.js`;
   return join(ROOT, ".next", "server", "app", name);
 }
 
 function firstLoadJs(route: string): number {
-  const build = JSON.parse(readFileSync(join(ROOT, ".next", "build-manifest.json"), "utf8")) as {
+  const build = JSON.parse(
+    readFileSync(join(ROOT, ".next", "build-manifest.json"), "utf8"),
+  ) as {
     rootMainFiles?: string[];
     polyfillFiles?: string[];
   };
-  const files = new Set<string>([...(build.rootMainFiles ?? []), ...(build.polyfillFiles ?? [])]);
+  const files = new Set<string>([
+    ...(build.rootMainFiles ?? []),
+    ...(build.polyfillFiles ?? []),
+  ]);
   const path = routeManifest(route);
   if (existsSync(path)) {
     const raw = readFileSync(path, "utf8");

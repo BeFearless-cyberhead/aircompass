@@ -71,6 +71,7 @@ interface AirCompassState {
 
 const Ctx = createContext<AirCompassState | null>(null);
 
+/** Client provider for profile, air context, plan, and language. */
 export function AirCompassProvider({
   children,
 }: {
@@ -323,6 +324,7 @@ export function AirCompassProvider({
   );
 }
 
+/** Access the shared AirCompass state; throws outside the provider. */
 export function useAirCompass() {
   const ctx = useContext(Ctx);
   if (!ctx)

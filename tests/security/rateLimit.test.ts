@@ -18,7 +18,10 @@ describe("rate limiter and daily model cap", () => {
 
   it("allows a 10-request burst per IP, refills over time, and keeps IPs in separate buckets", async () => {
     const { checkRateLimit } = await import("@/lib/security/rateLimit");
-    const burst = Array.from({ length: 11 }, () => checkRateLimit("203.0.113.5").allowed);
+    const burst = Array.from(
+      { length: 11 },
+      () => checkRateLimit("203.0.113.5").allowed,
+    );
     expect(burst.filter(Boolean)).toHaveLength(10);
     expect(burst[10]).toBe(false);
 
@@ -29,7 +32,8 @@ describe("rate limiter and daily model cap", () => {
 
   it("reports the daily cap only after the configured number of calls, then resets after 24h", async () => {
     process.env.DAILY_LLM_CAP = "2";
-    const { isLlmAvailable, recordLlmCall } = await import("@/lib/security/rateLimit");
+    const { isLlmAvailable, recordLlmCall } =
+      await import("@/lib/security/rateLimit");
 
     expect(isLlmAvailable()).toBe(true);
     recordLlmCall();

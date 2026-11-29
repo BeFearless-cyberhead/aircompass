@@ -33,6 +33,7 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/** Match document routes; API and static assets use next.config.ts headers. */
 export const config = {
   matcher: [
     {

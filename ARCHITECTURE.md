@@ -37,7 +37,7 @@ flowchart LR
    - `catalog.ts`, `impact.ts`, `select.ts`: 26-action catalog, impact evaluation, and ranking (top 14 with ≥ 2 per section).
 
 3. **LLM & Guard Layer (`src/lib/llm/`)**:
-   - `client.ts`: Confines `@google/genai` SDK calls (`generate`, `generateChatWithTools`).
+   - `client.ts`: Confines `@google/genai` SDK calls behind the injectable `LlmClient` port (`geminiClient`); plan and chat routes depend on the port, not the SDK.
    - `tokens.ts`: Builds `{{token}}` map with units from engine outputs.
    - `guard.ts`: NFKC + `\p{Cf}` normalisation, token validation, Unicode digit/number-word blocking (EN + HI), unit/markup/medical/canary checks, script-level language check, and `unfaithfulNumbers` for chat.
    - `gemini.ts`: Structured JSON plan generation with 1 repair retry and deterministic `fallback.ts`.

@@ -9,6 +9,7 @@ import { BASE } from "../engine/sensitivity";
 import { ScenarioChangeSchema } from "../schemas";
 import type { CommuteMode } from "../types";
 
+/** Before/after exposure numbers returned to the chat model. */
 export interface SimulationResult {
   before: number;
   after: number;

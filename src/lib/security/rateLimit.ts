@@ -15,8 +15,15 @@ const buckets = new Map<string, BucketEntry>();
 let dailyCalls = 0;
 let dailyResetAt = Date.now() + 24 * 60 * 60 * 1000;
 
-const MAX_TOKENS = 10;
-const REFILL_RATE = 1; // tokens per second
+/** Read a positive numeric env override; ignore invalid values. */
+function envPositiveNumber(name: string, fallback: number): number {
+  const parsed = Number.parseFloat(process.env[name] ?? "");
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+// Production defaults are intentionally tight. E2E raises them via the web-server env.
+const MAX_TOKENS = envPositiveNumber("RATE_LIMIT_MAX_TOKENS", 10);
+const REFILL_RATE = envPositiveNumber("RATE_LIMIT_REFILL_PER_SEC", 1);
 const parsedCap = Number.parseInt(process.env.DAILY_LLM_CAP ?? "500", 10);
 const DAILY_CAP = Number.isFinite(parsedCap) && parsedCap > 0 ? parsedCap : 500;
 
@@ -50,6 +57,7 @@ function evictIfNeeded(now: number): void {
   }
 }
 
+/** Consume one request from the caller's token bucket and report remaining budget. */
 export function checkRateLimit(ip: string): {
   allowed: boolean;
   remaining: number;

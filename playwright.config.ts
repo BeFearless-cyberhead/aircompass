@@ -19,6 +19,11 @@ export default defineConfig({
         timeout: 240_000,
         reuseExistingServer: false,
         // Never call Gemini from e2e/axe: plans must be the deterministic engine fallback.
-        env: { GEMINI_API_KEY: "" },
+        // The 12-route axe matrix reloads many pages; raise the per-IP test budget.
+        env: {
+          GEMINI_API_KEY: "",
+          RATE_LIMIT_MAX_TOKENS: "1000",
+          RATE_LIMIT_REFILL_PER_SEC: "1000",
+        },
       },
 });

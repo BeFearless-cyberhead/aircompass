@@ -10,6 +10,7 @@ import { findBestWindow } from "@/lib/engine/window";
 import { BASE } from "@/lib/engine/sensitivity";
 import type { CommuteMode, Scenario } from "@/lib/types";
 
+/** Before/after impact and client-side what-if simulator. */
 export function ImpactView() {
   const { profile, context, loadSampleFamily, t } = useAirCompass();
 

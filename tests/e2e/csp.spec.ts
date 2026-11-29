@@ -30,9 +30,12 @@ async function watch(page: Page) {
   };
 }
 
-const nonceOf = (csp: string | undefined) => /'nonce-([^']+)'/.exec(csp ?? "")?.[1];
+const nonceOf = (csp: string | undefined) =>
+  /'nonce-([^']+)'/.exec(csp ?? "")?.[1];
 
-test("page hydrates with no CSP violations or console errors", async ({ page }) => {
+test("page hydrates with no CSP violations or console errors", async ({
+  page,
+}) => {
   const w = await watch(page);
   const res = await page.goto("/");
   expect(res?.status()).toBe(200);
@@ -42,7 +45,10 @@ test("page hydrates with no CSP violations or console errors", async ({ page }) 
   expect(w.errors, "console/page errors").toEqual([]);
 });
 
-test("every script and style tag carries the response nonce, and nonces are per request", async ({ page, request }) => {
+test("every script and style tag carries the response nonce, and nonces are per request", async ({
+  page,
+  request,
+}) => {
   const a = await request.get("/");
   const b = await request.get("/");
   const na = nonceOf(a.headers()["content-security-policy"]);
@@ -53,7 +59,9 @@ test("every script and style tag carries the response nonce, and nonces are per 
 
   const html = await a.text();
   const tags = [...html.matchAll(/<(script|style)\b[^>]*>/g)].map((m) => m[0]);
-  const bad = tags.filter((t) => !t.includes(`nonce="${na}"`) && !/\bsrc=|\bhref=/.test(t));
+  const bad = tags.filter(
+    (t) => !t.includes(`nonce="${na}"`) && !/\bsrc=|\bhref=/.test(t),
+  );
   expect(bad, "inline tags without the matching nonce").toEqual([]);
   void page;
 });
@@ -62,24 +70,39 @@ test("client-side navigation works under the CSP", async ({ page }) => {
   const w = await watch(page);
   await page.goto("/");
   await page.getByRole("link", { name: "about" }).click();
-  await expect(page.getByRole("heading", { name: "About AirCompass" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "About AirCompass" }),
+  ).toBeVisible();
   expect(await w.violations()).toEqual([]);
   expect(w.errors).toEqual([]);
 });
 
-test("CSP is strict: no unsafe-inline/unsafe-eval for scripts in production", async ({ request }) => {
-  const csp = (await request.get("/")).headers()["content-security-policy"] ?? "";
-  const script = csp.split(";").find((d) => d.trim().startsWith("script-src")) ?? "";
+test("CSP is strict: no unsafe-inline/unsafe-eval for scripts in production", async ({
+  request,
+}) => {
+  const csp =
+    (await request.get("/")).headers()["content-security-policy"] ?? "";
+  const script =
+    csp.split(";").find((d) => d.trim().startsWith("script-src")) ?? "";
   expect(script).toContain("'strict-dynamic'");
   expect(script).not.toContain("'unsafe-inline'");
   expect(script).not.toContain("'unsafe-eval'");
-  for (const d of ["object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"]) expect(csp).toContain(d);
+  for (const d of [
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+  ])
+    expect(csp).toContain(d);
 });
 
-test("document responses are not publicly cacheable (a cached nonce would break the page)", async ({ request }) => {
+test("document responses are not publicly cacheable (a cached nonce would break the page)", async ({
+  request,
+}) => {
   const h = (await request.get("/")).headers();
   expect(h["cache-control"] ?? "").not.toMatch(/s-maxage|public/i);
-  expect(h["x-vercel-cache"] ?? "", "edge must not serve cached HTML").not.toBe("HIT"); // absent locally, set on Vercel
+  expect(h["x-vercel-cache"] ?? "", "edge must not serve cached HTML").not.toBe(
+    "HIT",
+  ); // absent locally, set on Vercel
 });
 
 test("static security headers on pages and API routes", async ({ request }) => {

@@ -20,6 +20,7 @@ export interface EditContext {
   nowIndex: number;
 }
 
+/** One action the engine can rank, edit into a scenario, and quantify. */
 export interface ActionDef {
   id: string;
   section: "routine" | "indoor" | "swap";
@@ -46,6 +47,7 @@ function clone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj)) as T;
 }
 
+/** All 26 actions the engine can rank, grouped by routine, indoor, and swap. */
 export const CATALOG: ActionDef[] = [
   // === ROUTINE ===
   {

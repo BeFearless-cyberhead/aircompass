@@ -1,3 +1,4 @@
+/** Air-quality severity, 0 (good) through 5 (hazardous). */
 export type Level = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** US EPA AQI PM2.5 breakpoints, 2024 revision (40 CFR 58 App. G). [concLo, concHi, aqiLo, aqiHi]. */

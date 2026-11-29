@@ -6,6 +6,7 @@ import { useAirCompass, SAMPLE_FAMILY_PROFILE } from "./AirCompassProvider";
 import type { Profile, CommuteMode } from "@/lib/types";
 import type { GeoResult } from "@/lib/providers/geocode";
 
+/** Household setup form; persists only to localStorage. */
 export function SetupForm() {
   const router = useRouter();
   const { profile, saveProfile, lang, t } = useAirCompass();
